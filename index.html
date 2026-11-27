@@ -72,7 +72,6 @@ window.track=async()=>{
  if(!snap.exists()){r.innerHTML='<div class="card"><b>Not found.</b><br>Check number and try again.</div>';return;}
  let s=snap.val();
  r.innerHTML=`<div class="card"><span class="badge">${s.status}</span><h3>${s.tracking}</h3><b>From:</b> ${s.fromCity}, ${s.fromState} → <b>To:</b> ${s.toCity}, ${s.toState}<br><br><b>Sender:</b> ${s.sender} (${s.senderPhone})<br><b>Receiver:</b> ${s.receiver} (${s.receiverPhone})<br><b>Receiver Address:</b> ${s.receiverAddr}<br><br><b>Type:</b> ${s.type} | <b>Details:</b> ${s.details}<br><b>Pet / Item:</b> ${s.petType||'-'} | Breed: ${s.breed||'-'} | Age: ${s.age||'-'} | Weight: ${s.weight||'-'}<br><br><b>Last Update:</b> ${s.updated}<br><b>Note:</b> ${s.note||''}</div>`;
- // LIVE MAP
  let from = await geo(s.fromCity+', '+s.fromState+', USA');
  let to = await geo(s.toCity+', '+s.toState+', USA');
  let mapDiv=document.getElementById('map'); mapDiv.style.display='block';
@@ -106,6 +105,9 @@ function sendChat(){
  let all=getChats(); all.push({chatId:chatId, name:name, from:'customer', text:text, time:new Date().toLocaleString()});
  saveChats(all); document.getElementById('chatInput').value=''; loadChat();
 }
+window.toggleChat = toggleChat;
+window.sendChat = sendChat;
+window.loadChat = loadChat;
 setInterval(()=>{ if(document.getElementById('chatBox').style.display==='block') loadChat(); }, 3000);
 </script>
  <button id="chatBtn" onclick="toggleChat()">💬 Chat With Us</button>
