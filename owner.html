@@ -27,6 +27,10 @@ label{font-weight:bold;font-size:13px}
 
 <div class="box hidden" id="formBox">
 <h1>Create New Shipment</h1>
+ <h3>💬 Live Chats - Tap to Reply</h3>
+<div id="chatList"></div>
+<div id="chatReplyBox" style="display:none"><h4 id="replyTitle"></h4><div id="replyMsgs"></div><input id="replyInput" placeholder="Type reply..."><button onclick="sendReply()">SEND REPLY</button></div>
+<hr>
 <p style="text-align:center">Fill this for each customer. It will create a tracking number.</p>
 
 <h3>Sender (From)</h3>
@@ -68,7 +72,7 @@ import {getDatabase,ref,set,get,remove,update} from "https://www.gstatic.com/fir
 const firebaseConfig={apiKey:"AIzaSyBnuDvTHW8CAOLfBTwKgVyauRVNcoSoJDo",authDomain:"summitship-freight.firebaseapp.com",databaseURL:"https://summitship-freight-default-rtdb.firebaseio.com",projectId:"summitship-freight",storageBucket:"summitship-freight.firebasestorage.app",messagingSenderId:"262126662337",appId:"1:262126662337:web:528ceb8a4b8a7ca7745a40"};
 const app=initializeApp(firebaseConfig); const db=getDatabase(app);
 const USER="tracking008"; const PASS="CALleaf677";
-window.login=()=>{ if(document.getElementById('user').value===USER && document.getElementById('pass').value===PASS){document.getElementById('loginBox').style.display='none';document.getElementById('formBox').classList.remove('hidden');showList();} else {document.getElementById('loginError').innerText='Wrong username or password';}}
+window.login=()=>{ if(document.getElementById('user').value===USER && document.getElementById('pass').value===PASS){document.getElementById('loginBox').style.display='none';document.getElementById('formBox').classList.remove('hidden');showList();} else {document.getElementById('loginError').innerText='Wrong username or password';} showChats();}
 window.logout=()=>location.reload();
 window.createShipment=async()=>{
  let tracking='SSF-'+Math.floor(100000+Math.random()*899999);
@@ -79,5 +83,26 @@ window.createShipment=async()=>{
 window.showList=async()=>{ let snap=await get(ref(db,'shipments')); let a=snap.val()||{}; let keys=Object.keys(a).reverse(); document.getElementById('list').innerHTML=keys.map(k=>{let s=a[k]; return `<div style="border:1px solid #ddd;padding:10px;border-radius:8px;margin-top:8px"><b>${s.tracking}</b> - ${s.status}<br>${s.sender} → ${s.receiver} | ${s.fromState} → ${s.toState}<br><select onchange="updateStatus('${k}',this.value)"><option>${s.status}</option><option>Picked Up</option><option>In Transit</option><option>Arrived at Facility</option><option>Out for Delivery</option><option>Delivered</option></select> <button onclick="delShip('${k}')" style="background:red;margin-top:6px">Delete</button></div>`}).join('')||'No shipments yet';}
 window.updateStatus=async(k,v)=>{ await update(ref(db,'shipments/'+k),{status:v,updated:new Date().toLocaleString()}); showList();}
 window.delShip=async(k)=>{ if(confirm('Delete?')){ await remove(ref(db,'shipments/'+k)); showList();}}
+ window.getChats=()=>{ try{ return JSON.parse(localStorage.getItem('summit_chats')||'[]'); }catch(e){ return []; } };
+window.saveChats=(c)=>{ localStorage.setItem('summit_chats', JSON.stringify(c)); };
+let currentChat=null;
+window.showChats=()=>{
+ let all=getChats(); let ids=[...new Set(all.map(c=>c.chatId))];
+ document.getElementById('chatList').innerHTML = ids.length ? ids.map(id=>{
+  let msgs=all.filter(c=>c.chatId===id); let last=msgs[msgs.length-1];
+  return `<div class="card" onclick="openChat('${id}')" style="cursor:pointer"><b>${id} - ${msgs[0].name}</b><br>${last.from}: ${last.text}<br><small>Tap to reply →</small></div>`;
+ }).join('') : 'No chats yet.';
+};
+window.openChat=(id)=>{
+ currentChat=id; document.getElementById('chatReplyBox').style.display='block';
+ document.getElementById('replyTitle').innerText='Chat: '+id;
+ let msgs=getChats().filter(c=>c.chatId===id);
+ document.getElementById('replyMsgs').innerHTML=msgs.map(m=>`<div class="chatMsg"><b>${m.from}:</b> ${m.text}</div>`).join('');
+};
+window.sendReply=()=>{
+ let text=document.getElementById('replyInput').value.trim(); if(!text||!currentChat) return;
+ let all=getChats(); all.push({chatId:currentChat, name:'SummitShip', from:'owner', text:text, time:new Date().toLocaleString()});
+ saveChats(all); document.getElementById('replyInput').value=''; openChat(currentChat); showChats();
+};
 </script>
 </body>
