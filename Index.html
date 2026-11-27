@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SummitShip Freight | Track Your Package - USA</title>
+<style>
+body{font-family:Arial;margin:0;background:#f4f6f9;color:#111}
+header{
+background:linear-gradient(rgba(10,37,64,0.75),rgba(10,37,64,0.75)), url('https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=1200&q=80');
+background-size:cover;background-position:center;color:#fff;padding:50px 20px;text-align:center}
+header h1{margin:0;font-size:38px}header p{color:#ffd700;font-weight:bold}
+.box{background:#fff;max-width:650px;margin:20px auto;padding:20px;border-radius:12px;box-shadow:0 2px 10px #0002}
+.hero-img{width:100%;border-radius:12px;margin-top:10px}
+input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+button{background:#0a2540;color:#fff;border:0;padding:14px;width:100%;border-radius:8px;font-size:16px;cursor:pointer}
+.card{border:1px solid #ddd;padding:15px;border-radius:10px;margin-top:12px}
+.badge{background:#ffd700;padding:5px 10px;border-radius:20px;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.service{background:#eef3ff;padding:15px;border-radius:10px;text-align:center}
+</style>
+</head><body>
+
+<header><h1>SummitShip Freight</h1><p>USA BASED • SERVING ALL 50 STATES</p><p>Goods • Services • Pet Delivery</p><p style="color:#fff;font-weight:normal">Fast, Safe & Reliable Delivery Across America</p></header>
+
+<div class="box">
+<img class="hero-img" src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=1200&q=80" alt="SummitShip Freight delivery vans parked">
+<h2>Track Your Package</h2>
+<p>Enter your tracking number to see where your package is.</p>
+<input id="trackNum" placeholder="e.g. SSF-829104">
+<button onclick="track()">TRACK PACKAGE</button>
+<div id="result"></div>
+  <div class="box" style="text-align:center">
+<h2>Need Help? Email Us Directly</h2>
+<p>Have a question about your package, pet, or delivery? Tap below.</p>
+<a href="mailto:summitshipfreight@gmail.com?subject=SummitShip Freight - I Need Help With My Package&body=Hello SummitShip Freight,%0A%0AMy Tracking Number is:%0AMy Name is:%0AMy Question is:" style="text-decoration:none">
+<button style="background:#ff9900">📧 EMAIL US NOW</button>
+</a>
+<p style="font-size:13px">Or email us at: summitshipfreight@gmail.com</p>
+  </div>
+</div>
+
+<div class="box"><h2>Our Services</h2><div class="grid">
+<div class="service"><b>📦 Goods Delivery</b><br>Packages, boxes, equipment across USA</div>
+<div class="service"><b>🛠️ Services Delivery</b><br>Service items & business deliveries</div>
+<div class="service"><b>🐾 Pet Delivery</b><br>Safe, caring pet transport - Dogs, Cats & more</div>
+<div class="service"><b>⚡ Express - All States</b><br>Pickup to delivery in all 50 states</div>
+</div>
+<img class="hero-img" src="https://images.unsplash.com/photo-1578575437130-527eed3abbec?w=1200&q=80" alt="Delivery fleet">
+</div>
+
+<div class="box"><h3>How It Works</h3><p>1. Sender books delivery &nbsp; 2. We generate tracking number &nbsp; 3. You track here anytime</p><p><b>Need help?</b> Contact your local SummitShip Freight branch.</p></div>
+
+<<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getDatabase,ref,get,child} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const firebaseConfig={apiKey:"AIzaSyBnuDvTHW8CAOLfBTwKgVyauRVNcoSoJDo",authDomain:"summitship-freight.firebaseapp.com",databaseURL:"https://summitship-freight-default-rtdb.firebaseio.com",projectId:"summitship-freight",storageBucket:"summitship-freight.firebasestorage.app",messagingSenderId:"262126662337",appId:"1:262126662337:web:528ceb8a4b8a7ca7745a40"};
+const app=initializeApp(firebaseConfig); const db=getDatabase(app);
+window.track=async()=>{
+ let n=document.getElementById('trackNum').value.trim().toUpperCase();
+ let r=document.getElementById('result'); if(!n){r.innerHTML='Enter tracking number';return;}
+ r.innerHTML='Searching...';
+ let snap=await get(child(ref(db),'shipments/'+n));
+ if(!snap.exists()){r.innerHTML='<div class="card"><b>Not found.</b><br>Check number and try again.</div>';return;}
+ let s=snap.val();
+ r.innerHTML=`<div class="card"><span class="badge">${s.status}</span><h3>${s.tracking}</h3><b>From:</b> ${s.fromCity}, ${s.fromState} → <b>To:</b> ${s.toCity}, ${s.toState}<br><br><b>Sender:</b> ${s.sender} (${s.senderPhone})<br><b>Receiver:</b> ${s.receiver} (${s.receiverPhone})<br><b>Receiver Address:</b> ${s.receiverAddr}<br><br><b>Type:</b> ${s.type} | <b>Details:</b> ${s.details}<br><b>Pet / Item:</b> ${s.petType||'-'} | Breed: ${s.breed||'-'} | Age: ${s.age||'-'} | Weight: ${s.weight||'-'}<br><br><b>Last Update:</b> ${s.updated}<br><b>Note:</b> ${s.note||''}</div>`;
+}
+</script></body></html>
