@@ -24,9 +24,7 @@ button{background:#0a2540;color:#fff;border:0;padding:14px;width:100%;border-rad
 .msg{padding:8px 10px;border-radius:10px;margin:6px 0;max-width:85%}.me{background:#0a2540;color:#fff;margin-left:auto}.them{background:#e9e9e9}.sys{font-size:12px;color:#888;text-align:center}
 </style>
 </head><body>
-
 <header><h1>SummitShip Freight</h1><p>USA BASED • SERVING ALL 50 STATES</p><p>Goods • Services • Pet Delivery</p><p style="color:#fff;font-weight:normal">Fast, Safe & Reliable Delivery Across America</p></header>
-
 <div class="box">
 <img class="hero-img" src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=1200&q=80" alt="SummitShip Freight delivery vans parked">
 <h2>Track Your Package</h2>
@@ -36,7 +34,6 @@ button{background:#0a2540;color:#fff;border:0;padding:14px;width:100%;border-rad
 <div id="result"></div>
 <div id="map"></div>
 </div>
-
 <div class="box" style="text-align:center">
 <h2>Need Help? Email Us Directly</h2>
 <p>Have a question about your package, pet, or delivery? Tap below.</p>
@@ -53,13 +50,11 @@ button{background:#0a2540;color:#fff;border:0;padding:14px;width:100%;border-rad
 </div>
 <img class="hero-img" src="https://images.unsplash.com/photo-1578575437130-527eed3abbec?w=1200&q=80" alt="Delivery fleet">
 </div>
-
 <div class="box"><h3>How It Works</h3><p>1. Sender books delivery &nbsp; 2. We generate tracking number &nbsp; 3. You track here anytime</p><p><b>Need help?</b> Contact your local SummitShip Freight branch.</p></div>
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getDatabase,ref,get,child} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import {getDatabase,ref,get,child,push,set} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 const firebaseConfig={apiKey:"AIzaSyBnuDvTHW8CAOLfBTwKgVyauRVNcoSoJDo",authDomain:"summitship-freight.firebaseapp.com",databaseURL:"https://summitship-freight-default-rtdb.firebaseio.com",projectId:"summitship-freight",storageBucket:"summitship-freight.firebasestorage.app",messagingSenderId:"262126662337",appId:"1:262126662337:web:528ceb8a4b8a7ca7745a40"};
 const app=initializeApp(firebaseConfig); const db=getDatabase(app);
 let map=null;
@@ -87,23 +82,23 @@ window.track=async()=>{
    map=L.map('map').setView(to,5); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map); L.marker(to).addTo(map).bindPopup('To: '+s.toCity).openPopup();
  }
 }
- let chatId = localStorage.getItem('ssf_chatId') || ('CHAT-'+Math.floor(1000+Math.random()*9000));
+let chatId = localStorage.getItem('ssf_chatId') || ('CHAT-'+Math.floor(1000+Math.random()*9000));
 localStorage.setItem('ssf_chatId', chatId);
 function toggleChat(){ let b=document.getElementById('chatBox'); b.style.display = b.style.display==='block' ? 'none' : 'block'; loadChat(); }
-function getChats(){ return JSON.parse(localStorage.getItem('ssf_chats')||'[]'); }
-function saveChats(c){ localStorage.setItem('ssf_chats', JSON.stringify(c)); }
-function loadChat(){
- let all=getChats(); let mine=all.filter(c=>c.chatId===chatId);
+async function loadChat(){
+ let snap=await get(ref(db,'chats/'+chatId));
  let box=document.getElementById('chatMsgs');
- if(!mine.length){ box.innerHTML='<div class="sys">Hi! Ask us about tracking, price, or pet delivery.</div>'; return; }
+ let obj=snap.val();
+ if(!obj){ box.innerHTML='<div class="sys">Hi! Ask us about tracking, price, or pet delivery.</div>'; return; }
+ let mine=Object.values(obj);
  box.innerHTML=mine.map(m=>`<div class="msg ${m.from==='customer'?'me':'them'}"><b>${m.from==='customer'?'You':'SummitShip'}:</b><br>${m.text}</div>`).join('');
  box.scrollTop=box.scrollHeight;
 }
-function sendChat(){
+async function sendChat(){
  let name=document.getElementById('chatName').value.trim() || 'Customer';
  let text=document.getElementById('chatInput').value.trim(); if(!text) return;
- let all=getChats(); all.push({chatId:chatId, name:name, from:'customer', text:text, time:new Date().toLocaleString()});
- saveChats(all); document.getElementById('chatInput').value=''; loadChat();
+ await push(ref(db,'chats/'+chatId),{chatId:chatId, name:name, from:'customer', text:text, time:new Date().toLocaleString()});
+ document.getElementById('chatInput').value=''; loadChat();
 }
 window.toggleChat = toggleChat;
 window.sendChat = sendChat;
