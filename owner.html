@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SummitShip Freight - Owner Login</title>
 <style>
 body{font-family:Arial;margin:0;background:#f4f6f9;padding:20px}
@@ -11,7 +14,8 @@ label{font-weight:bold;font-size:13px}
 .hidden{display:none}
 .result{background:#e8ffe8;padding:15px;border-radius:10px;margin-top:12px;text-align:center}
 </style>
-</head><body>
+</head>
+<body>
 
 <div class="box" id="loginBox">
 <h1>SummitShip Freight</h1><p style="text-align:center">OWNER LOGIN - Private</p>
@@ -54,24 +58,26 @@ label{font-weight:bold;font-size:13px}
 
 <button onclick="createShipment()" style="background:#ff9900">GENERATE TRACKING NUMBER</button>
 <div id="out"></div>
+<div id="list" style="margin-top:15px"></div>
 <button onclick="logout()" style="background:#ccc;color:#111">LOGOUT</button>
 </div>
 
-<<script type="module">
+<script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getDatabase,ref,set,get,remove,update} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 const firebaseConfig={apiKey:"AIzaSyBnuDvTHW8CAOLfBTwKgVyauRVNcoSoJDo",authDomain:"summitship-freight.firebaseapp.com",databaseURL:"https://summitship-freight-default-rtdb.firebaseio.com",projectId:"summitship-freight",storageBucket:"summitship-freight.firebasestorage.app",messagingSenderId:"262126662337",appId:"1:262126662337:web:528ceb8a4b8a7ca7745a40"};
 const app=initializeApp(firebaseConfig); const db=getDatabase(app);
 const USER="tracking008"; const PASS="CALleaf677";
-window.login=()=>{ if(document.getElementById('u').value===USER && document.getElementById('p').value===PASS){document.getElementById('loginBox').style.display='none';document.getElementById('adminBox').style.display='block';showList();} else {document.getElementById('err').innerText='Wrong username or password';}}
+window.login=()=>{ if(document.getElementById('user').value===USER && document.getElementById('pass').value===PASS){document.getElementById('loginBox').style.display='none';document.getElementById('formBox').classList.remove('hidden');showList();} else {document.getElementById('loginError').innerText='Wrong username or password';}}
 window.logout=()=>location.reload();
 window.createShipment=async()=>{
  let tracking='SSF-'+Math.floor(100000+Math.random()*899999);
- let s={tracking,sender:sender.value,senderPhone:senderPhone.value,senderAddr:senderAddr.value,fromCity:fromCity.value,fromState:fromState.value,fromZip:fromZip.value,receiver:receiver.value,receiverPhone:receiverPhone.value,receiverAddr:receiverAddr.value,toCity:toCity.value,toState:toState.value,toZip:toZip.value,type:type.value,details:details.value,petType:petType.value,breed:breed.value,age:age.value,weight:weight.value,status:status.value,note:note.value,updated:new Date().toLocaleString()};
+ let s={tracking,sender:document.getElementById('sender').value,senderPhone:document.getElementById('senderPhone').value,fromCity:document.getElementById('fromCity').value,fromState:document.getElementById('fromState').value,receiver:document.getElementById('receiver').value,receiverPhone:document.getElementById('receiverPhone').value,receiverAddr:document.getElementById('receiverAddr').value,toCity:document.getElementById('toCity').value,toState:document.getElementById('toState').value,type:document.getElementById('type').value,details:document.getElementById('details').value,petType:document.getElementById('petType').value,breed:document.getElementById('breed').value,age:document.getElementById('age').value,weight:document.getElementById('weight').value,status:document.getElementById('status').value,note:document.getElementById('note').value,updated:new Date().toLocaleString()};
  await set(ref(db,'shipments/'+tracking),s);
- document.getElementById('newResult').innerHTML='<div class="card"><b>Done! Tracking Number:</b><h2>'+tracking+'</h2>Send this to customer.</div>'; showList();
+ document.getElementById('out').innerHTML='<div class="result"><b>Done! Tracking Number:</b><h2>'+tracking+'</h2>Send this to customer.</div>'; showList();
 }
-window.showList=async()=>{ let snap=await get(ref(db,'shipments')); let a=snap.val()||{}; let keys=Object.keys(a).reverse(); document.getElementById('list').innerHTML=keys.map(k=>{let s=a[k]; return `<div class="card"><b>${s.tracking}</b> - ${s.status}<br>${s.sender} → ${s.receiver} | ${s.fromState} → ${s.toState}<br><select onchange="updateStatus('${k}',this.value)"><option>${s.status}</option><option>Picked Up</option><option>In Transit</option><option>Arrived at Facility</option><option>Out for Delivery</option><option>Delivered</option></select> <button onclick="delShip('${k}')" style="background:red;margin-top:6px">Delete</button></div>`}).join('')||'No shipments yet';}
+window.showList=async()=>{ let snap=await get(ref(db,'shipments')); let a=snap.val()||{}; let keys=Object.keys(a).reverse(); document.getElementById('list').innerHTML=keys.map(k=>{let s=a[k]; return `<div style="border:1px solid #ddd;padding:10px;border-radius:8px;margin-top:8px"><b>${s.tracking}</b> - ${s.status}<br>${s.sender} → ${s.receiver} | ${s.fromState} → ${s.toState}<br><select onchange="updateStatus('${k}',this.value)"><option>${s.status}</option><option>Picked Up</option><option>In Transit</option><option>Arrived at Facility</option><option>Out for Delivery</option><option>Delivered</option></select> <button onclick="delShip('${k}')" style="background:red;margin-top:6px">Delete</button></div>`}).join('')||'No shipments yet';}
 window.updateStatus=async(k,v)=>{ await update(ref(db,'shipments/'+k),{status:v,updated:new Date().toLocaleString()}); showList();}
 window.delShip=async(k)=>{ if(confirm('Delete?')){ await remove(ref(db,'shipments/'+k)); showList();}}
-  </script></body></html>
+</script>
+</body>
