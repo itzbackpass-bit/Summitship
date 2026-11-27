@@ -17,6 +17,11 @@ button{background:#0a2540;color:#fff;border:0;padding:14px;width:100%;border-rad
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .service{background:#eef3ff;padding:15px;border-radius:10px;text-align:center}
 #map{height:300px;width:100%;border-radius:10px;margin-top:12px;display:none}
+ #chatBtn{position:fixed;bottom:20px;right:20px;background:#ffd700;color:#000;border:0;padding:15px 18px;border-radius:50px;font-weight:bold;cursor:pointer;z-index:999}
+#chatBox{position:fixed;bottom:80px;right:15px;left:15px;max-width:380px;margin-left:auto;background:#fff;border-radius:12px;box-shadow:0 4px 20px #0003;display:none;z-index:999;overflow:hidden}
+#chatHead{background:#0a2540;color:#fff;padding:12px;font-weight:bold}
+#chatMsgs{height:280px;overflow-y:auto;padding:10px;background:#f9f9f9}
+.msg{padding:8px 10px;border-radius:10px;margin:6px 0;max-width:85%}.me{background:#0a2540;color:#fff;margin-left:auto}.them{background:#e9e9e9}.sys{font-size:12px;color:#888;text-align:center}
 </style>
 </head><body>
 
@@ -84,4 +89,30 @@ window.track=async()=>{
    map=L.map('map').setView(to,5); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map); L.marker(to).addTo(map).bindPopup('To: '+s.toCity).openPopup();
  }
 }
-</script></body></html>
+ let chatId = localStorage.getItem('ssf_chatId') || ('CHAT-'+Math.floor(1000+Math.random()*9000));
+localStorage.setItem('ssf_chatId', chatId);
+function toggleChat(){ let b=document.getElementById('chatBox'); b.style.display = b.style.display==='block' ? 'none' : 'block'; loadChat(); }
+function getChats(){ return JSON.parse(localStorage.getItem('ssf_chats')||'[]'); }
+function saveChats(c){ localStorage.setItem('ssf_chats', JSON.stringify(c)); }
+function loadChat(){
+ let all=getChats(); let mine=all.filter(c=>c.chatId===chatId);
+ let box=document.getElementById('chatMsgs');
+ if(!mine.length){ box.innerHTML='<div class="sys">Hi! Ask us about tracking, price, or pet delivery.</div>'; return; }
+ box.innerHTML=mine.map(m=>`<div class="msg ${m.from==='customer'?'me':'them'}"><b>${m.from==='customer'?'You':'SummitShip'}:</b><br>${m.text}</div>`).join('');
+ box.scrollTop=box.scrollHeight;
+}
+function sendChat(){
+ let name=document.getElementById('chatName').value.trim() || 'Customer';
+ let text=document.getElementById('chatInput').value.trim(); if(!text) return;
+ let all=getChats(); all.push({chatId:chatId, name:name, from:'customer', text:text, time:new Date().toLocaleString()});
+ saveChats(all); document.getElementById('chatInput').value=''; loadChat();
+}
+setInterval(()=>{ if(document.getElementById('chatBox').style.display==='block') loadChat(); }, 3000);
+</script>
+ <button id="chatBtn" onclick="toggleChat()">💬 Chat With Us</button>
+<div id="chatBox">
+<div id="chatHead">SummitShip Freight - Live Chat <span style="float:right;cursor:pointer" onclick="toggleChat()">✕</span></div>
+<div id="chatMsgs"></div>
+<div style="padding:10px"><input id="chatName" placeholder="Your Name"><input id="chatInput" placeholder="Type your message..."><button onclick="sendChat()">SEND</button></div>
+</div>
+</body></html>
