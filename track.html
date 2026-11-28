@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html><head><meta name="google-site-verification" content="_uA_nSqblTbGxnrTusP7DEqPIdfQjjB69XzFvAyfezE" /><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SummitShip Freight | Track Your Package - USA</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+body{font-family:Arial;margin:0;background:#f4f6f9;color:#111}
+header{
+background:linear-gradient(rgba(10,37,64,0.75),rgba(10,37,64,0.75)), url('https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=1200&q=80');
+background-size:cover;background-position:center;color:#fff;padding:50px 20px;text-align:center}
+header h1{margin:0;font-size:38px}header p{color:#ffd700;font-weight:bold}
+.box{background:#fff;max-width:650px;margin:20px auto;padding:20px;border-radius:12px;box-shadow:0 2px 10px #0002}
+.hero-img{width:100%;border-radius:12px;margin-top:10px}
+input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+button{background:#0a2540;color:#fff;border:0;padding:14px;width:100%;border-radius:8px;font-size:16px;cursor:pointer}
+.card{border:1px solid #ddd;padding:15px;border-radius:10px;margin-top:12px}
+.badge{background:#ffd700;padding:5px 10px;border-radius:20px;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.service{background:#eef3ff;padding:15px;border-radius:10px;text-align:center}
+#map{height:300px;width:100%;border-radius:10px;margin-top:12px;display:none}
+</style>
+</head><body>
+<header><h1>SummitShip Freight</h1><p>USA BASED • SERVING ALL 50 STATES</p><p>Goods • Services • Pet Delivery</p><p style="color:#fff;font-weight:normal">Fast, Safe & Reliable Delivery Across America</p></header>
+<div class="box">
+<img class="hero-img" src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=1200&q=80" alt="SummitShip Freight delivery vans parked">
+<h2>Track Your Package</h2>
+<p>Enter your tracking number to see where your package is.</p>
+<input id="trackNum" placeholder="e.g. SSF-829104">
+<button onclick="track()">TRACK PACKAGE</button>
+<div id="result"></div>
+<div id="map"></div>
+</div>
+<div class="box" style="text-align:center">
+<h2>Need Help? Email Us Directly</h2>
+<p>Have a question about your package, pet, or delivery? Tap below.</p>
+<a href="mailto:summitshipfreight@gmail.com?subject=SummitShip Freight - I Need Help With My Package&body=Hello SummitShip Freight,%0A%0AMy Tracking Number is:%0AMy Name is:%0AMy Question is:" style="text-decoration:none">
+<button style="background:#ff9900">📧 EMAIL US NOW</button>
+</a>
+<p style="font-size:13px">Or email us at: summitshipfreight@gmail.com</p>
+</div>
+<div class="box"><h2>Our Services</h2><div class="grid">
+<div class="service"><b>📦 Goods Delivery</b><br>Packages, boxes, equipment across USA</div>
+<div class="service"><b>🛠️ Services Delivery</b><br>Service items & business deliveries</div>
+<div class="service"><b>🐾 Pet Delivery</b><br>Safe, caring pet transport - Dogs, Cats & more</div>
+<div class="service"><b>⚡ Express - All States</b><br>Pickup to delivery in all 50 states</div>
+</div>
+<img class="hero-img" src="https://images.unsplash.com/photo-1578575437130-527eed3abbec?w=1200&q=80" alt="Delivery fleet">
+</div>
+<div class="box"><h3>How It Works</h3><p>1. Sender books delivery &nbsp; 2. We generate tracking number &nbsp; 3. You track here anytime</p><p><b>Need help?</b> Contact your local SummitShip Freight branch.</p></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getDatabase,ref,get,child} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const firebaseConfig={apiKey:"AIzaSyBnuDvTHW8CAOLfBTwKgVyauRVNcoSoJDo",authDomain:"summitship-freight.firebaseapp.com",databaseURL:"https://summitship-freight-default-rtdb.firebaseio.com",projectId:"summitship-freight",storageBucket:"summitship-freight.firebasestorage.app",messagingSenderId:"262126662337",appId:"1:262126662337:web:528ceb8a4b8a7ca7745a40"};
+const app=initializeApp(firebaseConfig); const db=getDatabase(app);
+let map=null;
+async function geo(q){ try{ let res=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q)); let j=await res.json(); if(j[0]) return [parseFloat(j[0].lat), parseFloat(j[0].lon)]; }catch(e){} return null; }
+window.track=async()=>{
+ let n=document.getElementById('trackNum').value.trim().toUpperCase();
+ let r=document.getElementById('result'); if(!n){r.innerHTML='Enter tracking number';return;}
+ r.innerHTML='Searching...';
+ let snap=await get(child(ref(db),'shipments/'+n));
+ if(!snap.exists()){r.innerHTML='<div class="card"><b>Not found.</b><br>Check number and try again.</div>';return;}
+ let s=snap.val();
+ r.innerHTML=`<div class="card"><span class="badge">${s.status}</span><h3>${s.tracking}</h3><b>From:</b> ${s.fromCity}, ${s.fromState} → <b>To:</b> ${s.toCity}, ${s.toState}<br><br><b>Sender:</b> ${s.sender} (${s.senderPhone})<br><b>Receiver:</b> ${s.receiver} (${s.receiverPhone})<br><b>Receiver Address:</b> ${s.receiverAddr}<br><br><b>Type:</b> ${s.type} | <b>Details:</b> ${s.details}<br><b>Pet / Item:</b> ${s.petType||'-'} | Breed: ${s.breed||'-'} | Age: ${s.age||'-'} | Weight: ${s.weight||'-'}<br><br><b>Last Update:</b> ${s.updated}<br><b>Note:</b> ${s.note||''}</div>`;
+ let from = await geo(s.fromCity+', '+s.fromState+', USA');
+ let to = await geo(s.toCity+', '+s.toState+', USA');
+ let mapDiv=document.getElementById('map'); mapDiv.style.display='block';
+ if(map){ map.remove(); map=null; }
+ if(from && to){
+   map=L.map('map').setView([(from[0]+to[0])/2,(from[1]+to[1])/2],4);
+   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+   L.marker(from).addTo(map).bindPopup('From: '+s.fromCity).openPopup();
+   L.marker(to).addTo(map).bindPopup('To: '+s.toCity);
+   L.polyline([from,to],{color:'#ff9900',weight:4}).addTo(map);
+   map.fitBounds([from,to],{padding:[30,30]});
+ } else if(to){
+   map=L.map('map').setView(to,5); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map); L.marker(to).addTo(map).bindPopup('To: '+s.toCity).openPopup();
+ }
+}
+</script>
+ <!--Start of Tawk.to Script-->
+<script type="text/javascript">
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/6b0acc577a11e467e28ecbec/default';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
+</script>
+<!--End of Tawk.to Script-->
+
+</body></html>
