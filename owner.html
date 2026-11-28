@@ -6,10 +6,11 @@
 <title>SummitShip Freight - Owner Login</title>
 <style>
 body{font-family:Arial;margin:0;background:#f4f6f9;padding:20px}
-.box{background:#fff;max-width:650px;margin:20px auto;padding:20px;border-radius:12px;box-shadow:0 2px 10px #0002}
+.box{background:#fff;max-width:680px;margin:20px auto;padding:20px;border-radius:12px;box-shadow:0 2px 10px #0002}
 input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
 button{background:#0a2540;color:#fff;border:0;padding:14px;width:100%;border-radius:8px;font-size:16px;cursor:pointer;margin-top:8px}
-h1{color:#0a2540;text-align:center}h3{margin-top:20px;color:#0a2540}
+h1{color:#0a2540;text-align:center}h1 span{color:#ff9900}
+h3{margin-top:20px;color:#0a2540}
 label{font-weight:bold;font-size:13px}
 .hidden{display:none}
 .result{background:#e8ffe8;padding:15px;border-radius:10px;margin-top:12px;text-align:center}
@@ -19,40 +20,57 @@ label{font-weight:bold;font-size:13px}
 </head>
 <body>
 <div class="box" id="loginBox">
-<h1>SummitShip Freight</h1><p style="text-align:center">OWNER LOGIN - Private</p>
-<label>Username</label><input id="user" placeholder="tracking008">
+<h1>SummitShip <span>Freight</span></h1><p style="text-align:center">OWNER LOGIN - Private</p>
+<label>Username</label><input id="user" placeholder="username>
 <label>Password</label><input id="pass" type="password" placeholder="Password">
 <button onclick="login()">LOGIN</button>
 <p id="loginError" style="color:red;text-align:center"></p>
 </div>
+
 <div class="box hidden" id="formBox">
 <h1>Create New Shipment</h1>
- <h3>💬 Live Chats - Tap to Reply</h3>
+<h3>💬 Live Chats - Tap to Reply</h3>
 <div id="chatList"></div>
 <div id="chatReplyBox" style="display:none"><h4 id="replyTitle"></h4><div id="replyMsgs"></div><input id="replyInput" placeholder="Type reply..."><button onclick="sendReply()">SEND REPLY</button></div>
 <hr>
 <p style="text-align:center">Fill this for each customer. It will create a tracking number.</p>
+
 <h3>Sender (From)</h3>
 <label>Sender Full Name</label><input id="sender" placeholder="e.g. John Smith">
 <label>Sender Phone</label><input id="senderPhone" placeholder="e.g. +1 555...">
 <label>From City</label><input id="fromCity" placeholder="e.g. Dallas">
 <label>From State</label><input id="fromState" placeholder="e.g. Texas">
+
 <h3>Receiver (To)</h3>
 <label>Receiver Full Name</label><input id="receiver" placeholder="e.g. Mary Jones">
 <label>Receiver Phone</label><input id="receiverPhone" placeholder="e.g. +1 555...">
 <label>Receiver Full Address</label><textarea id="receiverAddr" placeholder="Street, City, State, ZIP"></textarea>
 <label>To City</label><input id="toCity" placeholder="e.g. Los Angeles">
 <label>To State</label><input id="toState" placeholder="e.g. California">
+
 <h3>Package Details</h3>
+<label>Freight Type</label>
+<select id="freightType">
+<option>Road Freight</option>
+<option>Air Freight</option>
+<option>Sea Freight</option>
+<option>Rail Freight</option>
+<option>Warehousing</option>
+<option>Distribution</option>
+<option>Goods Delivery</option>
+<option>Services Delivery</option>
+<option>Pet Delivery</option>
+</select>
 <label>Type</label><select id="type"><option>Goods</option><option>Services</option><option>Pet Delivery</option></select>
 <label>Package Details / Item</label><input id="details" placeholder="e.g. 2 Boxes, Clothes, Documents">
 <label>Pet Type (if Pet)</label><input id="petType" placeholder="e.g. Dog, Cat - leave blank if not pet">
 <label>Breed</label><input id="breed" placeholder="e.g. Whippet">
 <label>Age</label><input id="age" placeholder="e.g. 2 years">
 <label>Weight</label><input id="weight" placeholder="e.g. 10kg">
+
 <h3>Status & Note</h3>
 <label>Status</label><select id="status">
-<option>Order Received</option><option>Picked Up</option><option>In Transit</option><option>Out for Delivery</option><option>Delivered</option>
+<option>Order Received</option><option>Picked Up</option><option>In Transit</option><option>Arrived at Facility</option><option>Out for Delivery</option><option>Delivered</option>
 </select>
 <label>Note / Update for Customer</label><textarea id="note" placeholder="e.g. Package picked up, on the way to California"></textarea>
 <button onclick="createShipment()" style="background:#ff9900">GENERATE TRACKING NUMBER</button>
@@ -60,21 +78,37 @@ label{font-weight:bold;font-size:13px}
 <div id="list" style="margin-top:15px"></div>
 <button onclick="logout()" style="background:#ccc;color:#111">LOGOUT</button>
 </div>
+
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getDatabase,ref,set,get,remove,update,push} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-const firebaseConfig={apiKey:"AIzaSyBnuDvTHW8CAOLfBTwKgVyauRVNcoSoJDo",authDomain:"summitship-freight.firebaseapp.com",databaseURL:"https://summitship-freight-default-rtdb.firebaseio.com",projectId:"summitship-freight",storageBucket:"summitship-freight.firebasestorage.app",messagingSenderId:"262126662337",appId:"1:262126662337:web:528ceb8a4b8a7ca7745a40"};
+
+// *** PASTE YOUR OWN FIREBASE CONFIG HERE FROM YOUR OLD CODE ***
+const firebaseConfig = {
+  apiKey: "AIzaSyBnuDvTHW8CAOLfBTwKgVyauRVNcoSoJDo",
+  authDomain: "summitship-freight.firebaseapp.com",
+  databaseURL: "https://summitship-freight-default-rtdb.firebaseio.com",
+  projectId: "summitship-freight",
+  storageBucket: "summitship-freight.firebasestorage.app",
+  messagingSenderId:"262126662337",
+  appId: "1:262126662337:web:528ceb8a4b8a7ca7745a40"
+};
+
 const app=initializeApp(firebaseConfig); const db=getDatabase(app);
-const USER="tracking008"; const PASS="CALleaf677";
-window.login=()=>{ if(document.getElementById('user').value===USER && document.getElementById('pass').value===PASS){document.getElementById('loginBox').style.display='none';document.getElementById('formBox').classList.remove('hidden');showList();} else {document.getElementById('loginError').innerText='Wrong username or password';} showChats();}
+
+// *** transac008 CALleaf677***
+const USER="transac008";
+const PASS="CALleaf677";
+
+window.login=()=>{ if(document.getElementById('user').value===USER && document.getElementById('pass').value===PASS){document.getElementById('loginBox').style.display='none';document.getElementById('formBox').classList.remove('hidden');showList();showChats();} else {document.getElementById('loginError').innerText='Wrong username or password';} }
 window.logout=()=>location.reload();
 window.createShipment=async()=>{
  let tracking='SSF-'+Math.floor(100000+Math.random()*899999);
- let s={tracking,sender:document.getElementById('sender').value,senderPhone:document.getElementById('senderPhone').value,fromCity:document.getElementById('fromCity').value,fromState:document.getElementById('fromState').value,receiver:document.getElementById('receiver').value,receiverPhone:document.getElementById('receiverPhone').value,receiverAddr:document.getElementById('receiverAddr').value,toCity:document.getElementById('toCity').value,toState:document.getElementById('toState').value,type:document.getElementById('type').value,details:document.getElementById('details').value,petType:document.getElementById('petType').value,breed:document.getElementById('breed').value,age:document.getElementById('age').value,weight:document.getElementById('weight').value,status:document.getElementById('status').value,note:document.getElementById('note').value,updated:new Date().toLocaleString()};
+ let s={tracking,sender:document.getElementById('sender').value,senderPhone:document.getElementById('senderPhone').value,fromCity:document.getElementById('fromCity').value,fromState:document.getElementById('fromState').value,receiver:document.getElementById('receiver').value,receiverPhone:document.getElementById('receiverPhone').value,receiverAddr:document.getElementById('receiverAddr').value,toCity:document.getElementById('toCity').value,toState:document.getElementById('toState').value,freightType:document.getElementById('freightType').value,type:document.getElementById('type').value,details:document.getElementById('details').value,petType:document.getElementById('petType').value,breed:document.getElementById('breed').value,age:document.getElementById('age').value,weight:document.getElementById('weight').value,status:document.getElementById('status').value,note:document.getElementById('note').value,updated:new Date().toLocaleString()};
  await set(ref(db,'shipments/'+tracking),s);
  document.getElementById('out').innerHTML='<div class="result"><b>Done! Tracking Number:</b><h2>'+tracking+'</h2>Send this to customer.</div>'; showList();
 }
-window.showList=async()=>{ let snap=await get(ref(db,'shipments')); let a=snap.val()||{}; let keys=Object.keys(a).reverse(); document.getElementById('list').innerHTML=keys.map(k=>{let s=a[k]; return `<div style="border:1px solid #ddd;padding:10px;border-radius:8px;margin-top:8px"><b>${s.tracking}</b> - ${s.status}<br>${s.sender} → ${s.receiver} | ${s.fromState} → ${s.toState}<br><select onchange="updateStatus('${k}',this.value)"><option>${s.status}</option><option>Picked Up</option><option>In Transit</option><option>Arrived at Facility</option><option>Out for Delivery</option><option>Delivered</option></select> <button onclick="delShip('${k}')" style="background:red;margin-top:6px">Delete</button></div>`}).join('')||'No shipments yet';}
+window.showList=async()=>{ let snap=await get(ref(db,'shipments')); let a=snap.val()||{}; let keys=Object.keys(a).reverse(); document.getElementById('list').innerHTML=keys.map(k=>{let s=a[k]; return `<div style="border:1px solid #ddd;padding:10px;border-radius:8px;margin-top:8px"><b>${s.tracking}</b> - ${s.status} | ${s.freightType||''}<br>${s.sender} → ${s.receiver} | ${s.fromState} → ${s.toState}<br><select onchange="updateStatus('${k}',this.value)"><option>${s.status}</option><option>Picked Up</option><option>In Transit</option><option>Arrived at Facility</option><option>Out for Delivery</option><option>Delivered</option></select> <button onclick="delShip('${k}')" style="background:red;margin-top:6px">Delete</button></div>`}).join('')||'No shipments yet';}
 window.updateStatus=async(k,v)=>{ await update(ref(db,'shipments/'+k),{status:v,updated:new Date().toLocaleString()}); showList();}
 window.delShip=async(k)=>{ if(confirm('Delete?')){ await remove(ref(db,'shipments/'+k)); showList();}}
 let currentChat=null;
@@ -99,9 +133,6 @@ window.sendReply=async()=>{
  await push(ref(db,'chats/'+currentChat),{chatId:currentChat, name:'SummitShip', from:'owner', text:text, time:new Date().toLocaleString()});
  document.getElementById('replyInput').value=''; openChat(currentChat); showChats();
 };
-window.showChats=showChats;
-window.openChat=openChat;
-window.sendReply=sendReply;
 setInterval(()=>{ if(!document.getElementById('formBox').classList.contains('hidden')) showChats(); }, 5000);
 </script>
 </body>
