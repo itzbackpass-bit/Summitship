@@ -1,141 +1,833 @@
 <!DOCTYPE html>
-<html><head><meta name="google-site-verification" content="_uA_nSqblTbGxnrTusP7DEqPIdfQjjB69XzFvAyfezE" /><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SummitShip Freight | Track Your Package - USA</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<style>
-body{font-family:Arial;margin:0;background:#f4f6f9;color:#111}
-header{
-background:linear-gradient(rgba(10,37,64,0.75),rgba(10,37,64,0.75)), url('https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=1200&q=80');
-background-size:cover;background-position:center;color:#fff;padding:50px 20px;text-align:center}
-header h1{margin:0;font-size:38px}header p{color:#ffd700;font-weight:bold}
-.box{background:#fff;max-width:650px;margin:20px auto;padding:20px;border-radius:12px;box-shadow:0 2px 10px #0002}
-.hero-img{width:100%;border-radius:12px;margin-top:10px}
-input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-button{background:#0a2540;color:#fff;border:0;padding:14px;width:100%;border-radius:8px;font-size:16px;cursor:pointer}
-.card{border:1px solid #ddd;padding:15px;border-radius:10px;margin-top:12px}
-.badge{background:#ffd700;padding:5px 10px;border-radius:20px;font-weight:bold}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.service{background:#eef3ff;padding:15px;border-radius:10px;text-align:center}
-#map{height:300px;width:100%;border-radius:10px;margin-top:12px;display:none}
-.tracking-details{margin-top:20px;color:#222}
-.tracking-details h3{font-size:24px;margin:26px 0 8px;padding-bottom:8px;border-bottom:2px solid #999}
-.detail-list{display:grid;gap:18px;margin:0}
-.detail-row dt{font-weight:700;font-size:20px}
-.detail-row dd{margin:5px 0 0;font-size:20px;line-height:1.45;white-space:pre-wrap}
-.package-table{width:100%;border-collapse:collapse;border:1px solid #ccc;font-size:18px}
-.package-table th,.package-table td{padding:14px 10px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}
-.package-table th{width:48%;font-weight:400;background:#fafafa}
-.package-table tr:last-child th,.package-table tr:last-child td{border-bottom:0}
-.totals{text-align:center;font-weight:700;font-size:18px;line-height:1.8;margin:22px 0}
-.barcode-wrap{border:1px solid #ddd;border-radius:8px;padding:14px;text-align:center;background:#fff;margin-top:20px}
-.barcode-wrap svg{display:block;width:min(100%,440px);height:110px;margin:0 auto}
-.barcode-label{font-family:monospace;letter-spacing:2px;margin-top:6px}
-.not-found{color:#b42318;text-align:center}
-@media(max-width:650px){.detail-row dt,.detail-row dd{font-size:18px}.package-table{font-size:16px}}
-</style>
-</head><body>
-<header><h1>SummitShip Freight</h1><p>USA BASED • SERVING ALL 50 STATES</p><p>Goods • Services • Pet Delivery</p><p style="color:#fff;font-weight:normal">Fast, Safe & Reliable Delivery Across America</p></header>
-<div class="box">
-<img class="hero-img" src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=1200&q=80" alt="SummitShip Freight delivery vans parked">
-<h2>Track Your Package</h2>
-<p>Enter your tracking number to see where your package is.</p>
-<input id="trackNum" placeholder="e.g. SSF-829104">
-<button onclick="track()">TRACK PACKAGE</button>
-<div id="result"></div>
-<div id="map"></div>
-</div>
-<div class="box" style="text-align:center">
-<h2>Need Help? Email Us Directly</h2>
-<p>Have a question about your package, pet, or delivery? Tap below.</p>
-<a href="mailto:summitshipfreight@gmail.com?subject=SummitShip Freight - I Need Help With My Package&body=Hello SummitShip Freight,%0A%0AMy Tracking Number is:%0AMy Name is:%0AMy Question is:" style="text-decoration:none">
-<button style="background:#ff9900">📧 EMAIL US NOW</button>
-</a>
-<p style="font-size:13px">Or email us at: summitshipfreight@gmail.com</p>
-</div>
-<div class="box"><h2>Our Services</h2><div class="grid">
-<div class="service"><b>📦 Goods Delivery</b><br>Packages, boxes, equipment across USA</div>
-<div class="service"><b>🛠️ Services Delivery</b><br>Service items & business deliveries</div>
-<div class="service"><b>🐾 Pet Delivery</b><br>Safe, caring pet transport - Dogs, Cats & more</div>
-<div class="service"><b>⚡ Express - All States</b><br>Pickup to delivery in all 50 states</div>
-</div>
-<img class="hero-img" src="https://images.unsplash.com/photo-1578575437130-527eed3abbec?w=1200&q=80" alt="Delivery fleet">
-</div>
-<div class="box"><h3>How It Works</h3><p>1. Sender books delivery &nbsp; 2. We generate tracking number &nbsp; 3. You track here anytime</p><p><b>Need help?</b> Contact your local SummitShip Freight branch.</p></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getDatabase,ref,get,child} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-const firebaseConfig={apiKey:"AIzaSyBnuDvTHW8CAOLfBTwKgVyauRVNcoSoJDo",authDomain:"summitship-freight.firebaseapp.com",databaseURL:"https://summitship-freight-default-rtdb.firebaseio.com",projectId:"summitship-freight",storageBucket:"summitship-freight.firebasestorage.app",messagingSenderId:"262126662337",appId:"1:262126662337:web:528ceb8a4b8a7ca7745a40"};
-const app=initializeApp(firebaseConfig); const db=getDatabase(app);
-let map=null;
-const esc=(v='')=>String(v).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
-const show=(v,fallback='Not provided')=>v===undefined||v===null||String(v).trim()===''?fallback:String(v);
-const dateText=v=>v?new Date(v+'T00:00:00').toLocaleDateString(undefined,{year:'numeric',month:'2-digit',day:'2-digit'}):'Not provided';
-const timeText=v=>v?new Date('1970-01-01T'+v).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'Not provided';
-async function geo(q){ try{ let res=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q)); let j=await res.json(); if(j[0]) return [parseFloat(j[0].lat), parseFloat(j[0].lon)]; }catch(e){} return null; }
-function renderShipment(s){
-  const qty=show(s.quantity,'1'), weight=show(s.weight,'0'), length=show(s.length,'0'), width=show(s.width,'0'), height=show(s.height,'0');
-  const volume=Number(length)&&Number(width)&&Number(height)?(Number(length)*Number(width)*Number(height)/1000000).toFixed(2):'0.00';
-  document.getElementById('result').innerHTML=`<div class="tracking-details">
-    <dl class="detail-list">
-      <div class="detail-row"><dt>Expected Delivery Date:</dt><dd>${esc(dateText(s.expectedDelivery))}</dd></div>
-      <div class="detail-row"><dt>Departure Time:</dt><dd>${esc(timeText(s.departureTime))}</dd></div>
-      <div class="detail-row"><dt>Pick-up Date:</dt><dd>${esc(dateText(s.pickupDate))}</dd></div>
-      <div class="detail-row"><dt>Pick-up Time:</dt><dd>${esc(timeText(s.pickupTime))}</dd></div>
-      <div class="detail-row"><dt>Comments:</dt><dd>${esc(show(s.note))}</dd></div>
-    </dl>
-    <h3>Packages</h3>
-    <table class="package-table"><tbody>
-      <tr><th>Qty.</th><td>${esc(qty)}</td></tr>
-      <tr><th>Piece Type</th><td>${esc(show(s.pieceType,'Others'))}</td></tr>
-      <tr><th>Description</th><td>${esc(show(s.details))}</td></tr>
-      <tr><th>Length(cm)</th><td>${esc(length)}</td></tr>
-      <tr><th>Width(cm)</th><td>${esc(width)}</td></tr>
-      <tr><th>Height(cm)</th><td>${esc(height)}</td></tr>
-      <tr><th>Weight (kg)</th><td>${esc(weight)}</td></tr>
-    </tbody></table>
-    <div class="totals">Total Volumetric Weight : ${esc(volume)}kg.<br>Total Volume : ${esc(volume)}cu. m.<br>Total Actual Weight : ${esc(weight)}kg.</div>
-    <div class="barcode-wrap"><svg id="trackingBarcode" role="img" aria-label="Shipment barcode"></svg><div class="barcode-label">${esc(show(s.tracking))}</div></div>
-  </div>`;
-  if(window.JsBarcode) window.JsBarcode('#trackingBarcode',String(s.tracking),{format:'CODE128',lineColor:'#111',width:2,height:82,displayValue:false,margin:8});
-}
-window.track=async()=>{
- let n=document.getElementById('trackNum').value.trim().toUpperCase();
- let r=document.getElementById('result'); if(!n){r.innerHTML='Enter tracking number';return;}
- r.innerHTML='Searching...';
- let snap=await get(child(ref(db),'shipments/'+n));
- if(!snap.exists()){r.innerHTML='<div class="card"><b>Not found.</b><br>Check number and try again.</div>';return;}
- let s=snap.val();
- renderShipment(s);
- let from = await geo(s.fromCity+', '+s.fromState+', USA');
- let to = await geo(s.toCity+', '+s.toState+', USA');
- let mapDiv=document.getElementById('map'); mapDiv.style.display='block';
- if(map){ map.remove(); map=null; }
- if(from && to){
-   map=L.map('map').setView([(from[0]+to[0])/2,(from[1]+to[1])/2],4);
-   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
-   L.marker(from).addTo(map).bindPopup('From: '+s.fromCity).openPopup();
-   L.marker(to).addTo(map).bindPopup('To: '+s.toCity);
-   L.polyline([from,to],{color:'#ff9900',weight:4}).addTo(map);
-   map.fitBounds([from,to],{padding:[30,30]});
- } else if(to){
-   map=L.map('map').setView(to,5); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map); L.marker(to).addTo(map).bindPopup('To: '+s.toCity).openPopup();
- }
-}
-</script>
- <!--Start of Tawk.to Script-->
-<script type="text/javascript">
-var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-(function(){
-var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-s1.async=true;
-s1.src='https://embed.tawk.to/6b0acc577a11e467e28ecbec/default';
-s1.charset='UTF-8';
-s1.setAttribute('crossorigin','*');
-s0.parentNode.insertBefore(s1,s0);
-})();
-</script>
-<!--End of Tawk.to Script-->
+<html>
+<head>
+  <meta name="google-site-verification" content="_uA_nSqblTbGxnrTusP7DEqPIdfQjjB69XzFvAyfezE">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
 
-</body></html>
+  <title>SummitShip Freight | Track Your Package - USA</title>
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f6f9;
+      color: #111;
+    }
+
+    header {
+      background:
+        linear-gradient(
+          rgba(10, 37, 64, 0.75),
+          rgba(10, 37, 64, 0.75)
+        ),
+        url("https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=1200&q=80");
+      background-size: cover;
+      background-position: center;
+      color: #fff;
+      padding: 50px 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 38px;
+    }
+
+    header p {
+      color: #ffd700;
+      font-weight: bold;
+    }
+
+    .box {
+      max-width: 650px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px #0002;
+    }
+
+    .hero-img {
+      width: 100%;
+      margin-top: 10px;
+      border-radius: 12px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px;
+      margin: 6px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 8px;
+      color: #fff;
+      background: #0a2540;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .card {
+      margin-top: 12px;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+    }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: #ffd700;
+      font-weight: bold;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .service {
+      padding: 15px;
+      border-radius: 10px;
+      background: #eef3ff;
+      text-align: center;
+    }
+
+    #map {
+      display: none;
+      width: 100%;
+      height: 300px;
+      margin-top: 12px;
+      border-radius: 10px;
+    }
+
+    .tracking-details {
+      margin-top: 20px;
+      color: #222;
+    }
+
+    .tracking-details h3 {
+      margin: 26px 0 8px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #999;
+      font-size: 24px;
+    }
+
+    .detail-list {
+      display: grid;
+      gap: 18px;
+      margin: 0;
+    }
+
+    .detail-row dt {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .detail-row dd {
+      margin: 5px 0 0;
+      font-size: 20px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 0 0 24px;
+    }
+
+    .info-grid .detail-row {
+      min-width: 0;
+    }
+
+    .info-grid .full {
+      grid-column: 1 / -1;
+    }
+
+    .package-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid #ccc;
+      font-size: 18px;
+    }
+
+    .package-table th,
+    .package-table td {
+      padding: 14px 10px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .package-table th {
+      width: 48%;
+      background: #fafafa;
+      font-weight: 400;
+    }
+
+    .package-table tr:last-child th,
+    .package-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .totals {
+      margin: 22px 0;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    .barcode-wrap {
+      margin-top: 20px;
+      padding: 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fff;
+      text-align: center;
+    }
+
+    .barcode-wrap svg {
+      display: block;
+      width: min(100%, 440px);
+      height: 110px;
+      margin: 0 auto;
+    }
+
+    .barcode-label {
+      margin-top: 6px;
+      font-family: monospace;
+      letter-spacing: 2px;
+    }
+
+    .not-found {
+      color: #b42318;
+      text-align: center;
+    }
+
+    @media (max-width: 650px) {
+      .detail-row dt,
+      .detail-row dd {
+        font-size: 18px;
+      }
+
+      .package-table {
+        font-size: 16px;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .info-grid .full {
+        grid-column: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>SummitShip Freight</h1>
+    <p>USA BASED • SERVING ALL 50 STATES</p>
+    <p>Goods • Services • Pet Delivery</p>
+    <p style="color:#fff;font-weight:normal">
+      Fast, Safe & Reliable Delivery Across America
+    </p>
+  </header>
+
+  <div class="box">
+    <img
+      class="hero-img"
+      src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=1200&q=80"
+      alt="SummitShip Freight delivery vans parked"
+    >
+
+    <h2>Track Your Package</h2>
+
+    <p>
+      Enter your tracking number to see the complete shipment information.
+    </p>
+
+    <input
+      id="trackNum"
+      placeholder="e.g. SS-829104"
+      autocomplete="off"
+    >
+
+    <button onclick="track()">
+      TRACK PACKAGE
+    </button>
+
+    <div id="result"></div>
+    <div id="map"></div>
+  </div>
+
+  <div class="box" style="text-align:center">
+    <h2>Need Help? Email Us Directly</h2>
+
+    <p>
+      Have a question about your package, pet, or delivery?
+    </p>
+
+    <a
+      href="mailto:summitshipfreight@gmail.com?subject=SummitShip Freight - I Need Help With My Package&body=Hello SummitShip Freight,%0A%0AMy Tracking Number is:%0AMy Name is:%0AMy Question is:"
+      style="text-decoration:none"
+    >
+      <button style="background:#ff9900">
+        EMAIL US NOW
+      </button>
+    </a>
+
+    <p style="font-size:13px">
+      Or email us at: summitshipfreight@gmail.com
+    </p>
+  </div>
+
+  <div class="box">
+    <h2>Our Services</h2>
+
+    <div class="grid">
+      <div class="service">
+        <b>Goods Delivery</b>
+        <br>
+        Packages, boxes, equipment across USA
+      </div>
+
+      <div class="service">
+        <b>Services Delivery</b>
+        <br>
+        Service items and business deliveries
+      </div>
+
+      <div class="service">
+        <b>Pet Delivery</b>
+        <br>
+        Safe pet transport for dogs, cats, and more
+      </div>
+
+      <div class="service">
+        <b>Express Delivery</b>
+        <br>
+        Pickup to delivery across all 50 states
+      </div>
+    </div>
+
+    <img
+      class="hero-img"
+      src="https://images.unsplash.com/photo-1578575437130-527eed3abbec?w=1200&q=80"
+      alt="Delivery fleet"
+    >
+  </div>
+
+  <div class="box">
+    <h3>How It Works</h3>
+
+    <p>
+      1. Sender books delivery
+      &nbsp;
+      2. We generate a tracking number
+      &nbsp;
+      3. You track the shipment here
+    </p>
+
+    <p>
+      <b>Need help?</b>
+      Contact SummitShip Freight support.
+    </p>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+  <script type="module">
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+    import {
+      getDatabase,
+      ref,
+      get,
+      child
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBnuDvTHW8CAOLfBTwKgVyauRVNcoSoJDo",
+      authDomain: "summitship-freight.firebaseapp.com",
+      databaseURL: "https://summitship-freight-default-rtdb.firebaseio.com",
+      projectId: "summitship-freight",
+      storageBucket: "summitship-freight.firebasestorage.app",
+      messagingSenderId: "262126662337",
+      appId: "1:262126662337:web:528ceb8a4b8a7ca7745a40"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let map = null;
+
+    const esc = (value = "") => {
+      return String(value).replace(/[&<>'"]/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "'": "&#39;",
+        '"': "&quot;"
+      }[character]));
+    };
+
+    const show = (value, fallback = "Not provided") => {
+      if (
+        value === undefined ||
+        value === null ||
+        String(value).trim() === ""
+      ) {
+        return fallback;
+      }
+
+      return String(value);
+    };
+
+    const dateText = (value) => {
+      if (!value) {
+        return "Not provided";
+      }
+
+      return new Date(`${value}T00:00:00`).toLocaleDateString(
+        undefined,
+        {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }
+      );
+    };
+
+    const timeText = (value) => {
+      if (!value) {
+        return "Not provided";
+      }
+
+      return new Date(`1970-01-01T${value}`).toLocaleTimeString(
+        undefined,
+        {
+          hour: "numeric",
+          minute: "2-digit"
+        }
+      );
+    };
+
+    async function geo(query) {
+      try {
+        const response = await fetch(
+          "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
+          encodeURIComponent(query)
+        );
+
+        const data = await response.json();
+
+        if (data[0]) {
+          return [
+            parseFloat(data[0].lat),
+            parseFloat(data[0].lon)
+          ];
+        }
+      } catch (error) {
+        console.error(error);
+      }
+
+      return null;
+    }
+
+    function renderShipment(shipment) {
+      const quantity = show(shipment.quantity, "1");
+
+      const totalWeight = show(
+        shipment.totalWeight || shipment.weight,
+        "0"
+      );
+
+      const length = show(shipment.length, "0");
+      const width = show(shipment.width, "0");
+      const height = show(shipment.height, "0");
+
+      document.getElementById("result").innerHTML = `
+        <div class="tracking-details">
+
+          <h3>Shipment Information</h3>
+
+          <dl class="info-grid">
+            <div class="detail-row">
+              <dt>Tracking Number:</dt>
+              <dd>${esc(show(shipment.tracking))}</dd>
+            </div>
+
+            <div class="detail-row">
+              <dt>Current Status:</dt>
+              <dd>${esc(show(shipment.status))}</dd>
+            </div>
+
+            <div class="detail-row">
+              <dt>Freight Type:</dt>
+              <dd>${esc(show(shipment.freightType))}</dd>
+            </div>
+
+            <div class="detail-row">
+              <dt>Shipment Category:</dt>
+              <dd>${esc(show(shipment.type))}</dd>
+            </div>
+
+            <div class="detail-row">
+              <dt>From:</dt>
+              <dd>
+                ${esc(show(shipment.fromCity))},
+                ${esc(show(shipment.fromState))}
+              </dd>
+            </div>
+
+            <div class="detail-row">
+              <dt>To:</dt>
+              <dd>
+                ${esc(show(shipment.toCity))},
+                ${esc(show(shipment.toState))}
+              </dd>
+            </div>
+
+            <div class="detail-row">
+              <dt>Sender:</dt>
+              <dd>${esc(show(shipment.sender))}</dd>
+            </div>
+
+            <div class="detail-row">
+              <dt>Sender Phone:</dt>
+              <dd>${esc(show(shipment.senderPhone))}</dd>
+            </div>
+
+            <div class="detail-row">
+              <dt>Receiver:</dt>
+              <dd>${esc(show(shipment.receiver))}</dd>
+            </div>
+
+            <div class="detail-row">
+              <dt>Receiver Phone:</dt>
+              <dd>${esc(show(shipment.receiverPhone))}</dd>
+            </div>
+
+            <div class="detail-row full">
+              <dt>Receiver Address:</dt>
+              <dd>${esc(show(shipment.receiverAddr))}</dd>
+            </div>
+
+            <div class="detail-row full">
+              <dt>Item / Service Description:</dt>
+              <dd>${esc(show(shipment.details))}</dd>
+            </div>
+
+            <div class="detail-row">
+              <dt>Pet Type:</dt>
+              <dd>
+                ${esc(show(shipment.petType, "Not applicable"))}
+              </dd>
+            </div>
+
+            <div class="detail-row">
+              <dt>Breed:</dt>
+              <dd>
+                ${esc(show(shipment.breed, "Not applicable"))}
+              </dd>
+            </div>
+
+            <div class="detail-row">
+              <dt>Age:</dt>
+              <dd>
+                ${esc(show(shipment.age, "Not applicable"))}
+              </dd>
+            </div>
+
+            <div class="detail-row">
+              <dt>Last Updated:</dt>
+              <dd>${esc(show(shipment.updated))}</dd>
+            </div>
+          </dl>
+
+          <h3>Delivery Schedule</h3>
+
+          <dl class="detail-list">
+            <div class="detail-row">
+              <dt>Expected Delivery Date:</dt>
+              <dd>
+                ${esc(dateText(shipment.expectedDelivery))}
+              </dd>
+            </div>
+
+            <div class="detail-row">
+              <dt>Departure Time:</dt>
+              <dd>
+                ${esc(timeText(shipment.departureTime))}
+              </dd>
+            </div>
+
+            <div class="detail-row">
+              <dt>Pick-up Date:</dt>
+              <dd>
+                ${esc(dateText(shipment.pickupDate))}
+              </dd>
+            </div>
+
+            <div class="detail-row">
+              <dt>Pick-up Time:</dt>
+              <dd>
+                ${esc(timeText(shipment.pickupTime))}
+              </dd>
+            </div>
+
+            <div class="detail-row">
+              <dt>Comments:</dt>
+              <dd>${esc(show(shipment.note))}</dd>
+            </div>
+          </dl>
+
+          <h3>Packages</h3>
+
+          <table class="package-table">
+            <tbody>
+              <tr>
+                <th>Qty.</th>
+                <td>${esc(quantity)}</td>
+              </tr>
+
+              <tr>
+                <th>Piece Type</th>
+                <td>
+                  ${esc(show(shipment.pieceType, "Others"))}
+                </td>
+              </tr>
+
+              <tr>
+                <th>Description</th>
+                <td>${esc(show(shipment.details))}</td>
+              </tr>
+
+              <tr>
+                <th>Length (cm)</th>
+                <td>${esc(length)}</td>
+              </tr>
+
+              <tr>
+                <th>Width (cm)</th>
+                <td>${esc(width)}</td>
+              </tr>
+
+              <tr>
+                <th>Height (cm)</th>
+                <td>${esc(height)}</td>
+              </tr>
+
+              <tr>
+                <th>Total Weight (kg)</th>
+                <td>${esc(totalWeight)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="totals">
+            Total Weight: ${esc(totalWeight)} kg.
+          </div>
+
+          <div class="barcode-wrap">
+            <svg
+              id="trackingBarcode"
+              role="img"
+              aria-label="Shipment barcode"
+            ></svg>
+
+            <div class="barcode-label">
+              ${esc(show(shipment.tracking))}
+            </div>
+          </div>
+
+        </div>
+      `;
+
+      if (window.JsBarcode) {
+        window.JsBarcode(
+          "#trackingBarcode",
+          String(shipment.tracking),
+          {
+            format: "CODE128",
+            lineColor: "#111",
+            width: 2,
+            height: 82,
+            displayValue: false,
+            margin: 8
+          }
+        );
+      }
+    }
+
+    window.track = async () => {
+      const trackingNumber = document
+        .getElementById("trackNum")
+        .value
+        .trim()
+        .toUpperCase();
+
+      const result = document.getElementById("result");
+
+      if (!trackingNumber) {
+        result.innerHTML = "Enter tracking number";
+        return;
+      }
+
+      result.innerHTML = "Searching...";
+
+      try {
+        const snapshot = await get(
+          child(
+            ref(db),
+            "shipments/" + trackingNumber
+          )
+        );
+
+        if (!snapshot.exists()) {
+          result.innerHTML = `
+            <div class="card">
+              <b>Shipment not found.</b>
+              <br>
+              Check the tracking number and try again.
+            </div>
+          `;
+
+          return;
+        }
+
+        const shipment = snapshot.val();
+
+        renderShipment(shipment);
+
+        const from = await geo(
+          `${shipment.fromCity}, ${shipment.fromState}, USA`
+        );
+
+        const to = await geo(
+          `${shipment.toCity}, ${shipment.toState}, USA`
+        );
+
+        const mapDiv = document.getElementById("map");
+        mapDiv.style.display = "block";
+
+        if (map) {
+          map.remove();
+          map = null;
+        }
+
+        if (from && to) {
+          map = L.map("map").setView(
+            [
+              (from[0] + to[0]) / 2,
+              (from[1] + to[1]) / 2
+            ],
+            4
+          );
+
+          L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+              maxZoom: 19
+            }
+          ).addTo(map);
+
+          L.marker(from)
+            .addTo(map)
+            .bindPopup("From: " + shipment.fromCity)
+            .openPopup();
+
+          L.marker(to)
+            .addTo(map)
+            .bindPopup("To: " + shipment.toCity);
+
+          L.polyline(
+            [from, to],
+            {
+              color: "#ff9900",
+              weight: 4
+            }
+          ).addTo(map);
+
+          map.fitBounds(
+            [from, to],
+            {
+              padding: [30, 30]
+            }
+          );
+        } else if (to) {
+          map = L.map("map").setView(to, 5);
+
+          L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+              maxZoom: 19
+            }
+          ).addTo(map);
+
+          L.marker(to)
+            .addTo(map)
+            .bindPopup("To: " + shipment.toCity)
+            .openPopup();
+        }
+      } catch (error) {
+        console.error(error);
+
+        result.innerHTML = `
+          <div class="card">
+            <b>Unable to retrieve shipment.</b>
+            <br>
+            Please check the Firebase configuration.
+          </div>
+        `;
+      }
+    };
+  </script>
+
+  <script type="text/javascript">
+    var Tawk_API = Tawk_API || {};
+    var Tawk_LoadStart = new Date();
+
+    (function () {
+      var scriptOne = document.createElement("script");
+      var scriptZero = document.getElementsByTagName("script")[0];
+
+      scriptOne.async = true;
+      scriptOne.src =
+        "https://embed.tawk.to/6b0acc577a11e467e28ecbec/default";
+      scriptOne.charset = "UTF-8";
+      scriptOne.setAttribute("crossorigin", "*");
+
+      scriptZero.parentNode.insertBefore(
+        scriptOne,
+        scriptZero
+      );
+    })();
+  </script>
+
+</body>
+</html>
