@@ -17,6 +17,21 @@ button{background:#0a2540;color:#fff;border:0;padding:14px;width:100%;border-rad
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .service{background:#eef3ff;padding:15px;border-radius:10px;text-align:center}
 #map{height:300px;width:100%;border-radius:10px;margin-top:12px;display:none}
+.tracking-details{margin-top:20px;color:#222}
+.tracking-details h3{font-size:24px;margin:26px 0 8px;padding-bottom:8px;border-bottom:2px solid #999}
+.detail-list{display:grid;gap:18px;margin:0}
+.detail-row dt{font-weight:700;font-size:20px}
+.detail-row dd{margin:5px 0 0;font-size:20px;line-height:1.45;white-space:pre-wrap}
+.package-table{width:100%;border-collapse:collapse;border:1px solid #ccc;font-size:18px}
+.package-table th,.package-table td{padding:14px 10px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}
+.package-table th{width:48%;font-weight:400;background:#fafafa}
+.package-table tr:last-child th,.package-table tr:last-child td{border-bottom:0}
+.totals{text-align:center;font-weight:700;font-size:18px;line-height:1.8;margin:22px 0}
+.barcode-wrap{border:1px solid #ddd;border-radius:8px;padding:14px;text-align:center;background:#fff;margin-top:20px}
+.barcode-wrap svg{display:block;width:min(100%,440px);height:110px;margin:0 auto}
+.barcode-label{font-family:monospace;letter-spacing:2px;margin-top:6px}
+.not-found{color:#b42318;text-align:center}
+@media(max-width:650px){.detail-row dt,.detail-row dd{font-size:18px}.package-table{font-size:16px}}
 </style>
 </head><body>
 <header><h1>SummitShip Freight</h1><p>USA BASED • SERVING ALL 50 STATES</p><p>Goods • Services • Pet Delivery</p><p style="color:#fff;font-weight:normal">Fast, Safe & Reliable Delivery Across America</p></header>
@@ -47,13 +62,44 @@ button{background:#0a2540;color:#fff;border:0;padding:14px;width:100%;border-rad
 </div>
 <div class="box"><h3>How It Works</h3><p>1. Sender books delivery &nbsp; 2. We generate tracking number &nbsp; 3. You track here anytime</p><p><b>Need help?</b> Contact your local SummitShip Freight branch.</p></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getDatabase,ref,get,child} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 const firebaseConfig={apiKey:"AIzaSyBnuDvTHW8CAOLfBTwKgVyauRVNcoSoJDo",authDomain:"summitship-freight.firebaseapp.com",databaseURL:"https://summitship-freight-default-rtdb.firebaseio.com",projectId:"summitship-freight",storageBucket:"summitship-freight.firebasestorage.app",messagingSenderId:"262126662337",appId:"1:262126662337:web:528ceb8a4b8a7ca7745a40"};
 const app=initializeApp(firebaseConfig); const db=getDatabase(app);
 let map=null;
+const esc=(v='')=>String(v).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+const show=(v,fallback='Not provided')=>v===undefined||v===null||String(v).trim()===''?fallback:String(v);
+const dateText=v=>v?new Date(v+'T00:00:00').toLocaleDateString(undefined,{year:'numeric',month:'2-digit',day:'2-digit'}):'Not provided';
+const timeText=v=>v?new Date('1970-01-01T'+v).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'Not provided';
 async function geo(q){ try{ let res=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q)); let j=await res.json(); if(j[0]) return [parseFloat(j[0].lat), parseFloat(j[0].lon)]; }catch(e){} return null; }
+function renderShipment(s){
+  const qty=show(s.quantity,'1'), weight=show(s.weight,'0'), length=show(s.length,'0'), width=show(s.width,'0'), height=show(s.height,'0');
+  const volume=Number(length)&&Number(width)&&Number(height)?(Number(length)*Number(width)*Number(height)/1000000).toFixed(2):'0.00';
+  document.getElementById('result').innerHTML=`<div class="tracking-details">
+    <dl class="detail-list">
+      <div class="detail-row"><dt>Expected Delivery Date:</dt><dd>${esc(dateText(s.expectedDelivery))}</dd></div>
+      <div class="detail-row"><dt>Departure Time:</dt><dd>${esc(timeText(s.departureTime))}</dd></div>
+      <div class="detail-row"><dt>Pick-up Date:</dt><dd>${esc(dateText(s.pickupDate))}</dd></div>
+      <div class="detail-row"><dt>Pick-up Time:</dt><dd>${esc(timeText(s.pickupTime))}</dd></div>
+      <div class="detail-row"><dt>Comments:</dt><dd>${esc(show(s.note))}</dd></div>
+    </dl>
+    <h3>Packages</h3>
+    <table class="package-table"><tbody>
+      <tr><th>Qty.</th><td>${esc(qty)}</td></tr>
+      <tr><th>Piece Type</th><td>${esc(show(s.pieceType,'Others'))}</td></tr>
+      <tr><th>Description</th><td>${esc(show(s.details))}</td></tr>
+      <tr><th>Length(cm)</th><td>${esc(length)}</td></tr>
+      <tr><th>Width(cm)</th><td>${esc(width)}</td></tr>
+      <tr><th>Height(cm)</th><td>${esc(height)}</td></tr>
+      <tr><th>Weight (kg)</th><td>${esc(weight)}</td></tr>
+    </tbody></table>
+    <div class="totals">Total Volumetric Weight : ${esc(volume)}kg.<br>Total Volume : ${esc(volume)}cu. m.<br>Total Actual Weight : ${esc(weight)}kg.</div>
+    <div class="barcode-wrap"><svg id="trackingBarcode" role="img" aria-label="Shipment barcode"></svg><div class="barcode-label">${esc(show(s.tracking))}</div></div>
+  </div>`;
+  if(window.JsBarcode) window.JsBarcode('#trackingBarcode',String(s.tracking),{format:'CODE128',lineColor:'#111',width:2,height:82,displayValue:false,margin:8});
+}
 window.track=async()=>{
  let n=document.getElementById('trackNum').value.trim().toUpperCase();
  let r=document.getElementById('result'); if(!n){r.innerHTML='Enter tracking number';return;}
@@ -61,7 +107,7 @@ window.track=async()=>{
  let snap=await get(child(ref(db),'shipments/'+n));
  if(!snap.exists()){r.innerHTML='<div class="card"><b>Not found.</b><br>Check number and try again.</div>';return;}
  let s=snap.val();
- r.innerHTML=`<div class="card"><span class="badge">${s.status}</span><h3>${s.tracking}</h3><b>From:</b> ${s.fromCity}, ${s.fromState} → <b>To:</b> ${s.toCity}, ${s.toState}<br><br><b>Sender:</b> ${s.sender} (${s.senderPhone})<br><b>Receiver:</b> ${s.receiver} (${s.receiverPhone})<br><b>Receiver Address:</b> ${s.receiverAddr}<br><br><b>Type:</b> ${s.type} | <b>Details:</b> ${s.details}<br><b>Pet / Item:</b> ${s.petType||'-'} | Breed: ${s.breed||'-'} | Age: ${s.age||'-'} | Weight: ${s.weight||'-'}<br><br><b>Last Update:</b> ${s.updated}<br><b>Note:</b> ${s.note||''}</div>`;
+ renderShipment(s);
  let from = await geo(s.fromCity+', '+s.fromState+', USA');
  let to = await geo(s.toCity+', '+s.toState+', USA');
  let mapDiv=document.getElementById('map'); mapDiv.style.display='block';
