@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="SummitShip Freight operations portal">
   <title>SummitShip Freight — Operations Portal</title>
+
   <style>
     :root {
       --navy: #102a43;
@@ -22,7 +23,9 @@
       --shadow: 0 12px 32px rgba(16, 42, 67, 0.09);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -30,10 +33,14 @@
       padding: 32px 16px;
       color: var(--ink);
       background: var(--background);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: Inter, Arial, sans-serif;
     }
 
-    .shell { max-width: 960px; margin: 0 auto; }
+    .shell {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
     .panel {
       background: var(--surface);
       border: 1px solid rgba(217, 226, 236, 0.8);
@@ -42,8 +49,16 @@
       padding: clamp(22px, 4vw, 40px);
     }
 
-    .login-panel { max-width: 520px; margin: 8vh auto 0; }
-    .brand { text-align: center; margin-bottom: 32px; }
+    .login-panel {
+      max-width: 520px;
+      margin: 8vh auto 0;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
     .brand-mark {
       display: inline-grid;
       place-items: center;
@@ -54,25 +69,86 @@
       color: #fff;
       background: linear-gradient(135deg, var(--blue), var(--navy));
       font-weight: 800;
-      letter-spacing: -0.04em;
     }
-    h1, h2, h3, h4 { color: var(--navy); }
-    h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.25rem); letter-spacing: -0.03em; }
-    h1 span { color: var(--orange); }
-    h2 { margin: 0; font-size: 1.45rem; }
-    h3 { margin: 0 0 16px; font-size: 1rem; }
-    .subtitle { margin: 8px 0 0; color: var(--muted); }
 
-    .section { padding: 28px 0; border-bottom: 1px solid var(--line); }
-    .section:first-child { padding-top: 0; }
-    .section:last-child { border-bottom: 0; padding-bottom: 0; }
-    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
-    .section-heading h3 { margin: 0; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .field { min-width: 0; }
-    .field.full { grid-column: 1 / -1; }
-    label { display: block; margin-bottom: 7px; color: var(--ink); font-size: 0.82rem; font-weight: 700; }
-    input, select, textarea {
+    h1,
+    h2,
+    h3,
+    h4 {
+      color: var(--navy);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.7rem, 4vw, 2.25rem);
+    }
+
+    h1 span {
+      color: var(--orange);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.45rem;
+    }
+
+    h3 {
+      margin: 0 0 16px;
+      font-size: 1rem;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
+    .section {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section:first-child {
+      padding-top: 0;
+    }
+
+    .section:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      min-width: 0;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea {
       width: 100%;
       border: 1px solid var(--line);
       border-radius: 9px;
@@ -80,10 +156,16 @@
       color: var(--ink);
       background: #fff;
       font: inherit;
-      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    textarea { min-height: 92px; resize: vertical; }
-    input:focus, select:focus, textarea:focus {
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
       outline: none;
       border-color: var(--blue);
       box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.14);
@@ -99,55 +181,198 @@
       font: inherit;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
     }
-    button:hover { background: var(--blue-dark); }
-    button:active { transform: translateY(1px); }
-    button.secondary { color: var(--ink); background: #eef2f7; }
-    button.secondary:hover { background: #e1e8f0; }
-    button.warning { background: var(--orange); color: #3d2a05; }
-    button.danger { width: auto; padding: 8px 12px; background: #fff1f1; color: var(--danger); }
-    .actions { display: flex; gap: 10px; margin-top: 18px; }
-    .actions button { flex: 1; }
 
-    .message { min-height: 22px; margin: 12px 0 0; text-align: center; font-size: 0.9rem; }
-    .error { color: var(--danger); }
-    .success { color: var(--success-text); }
-    .result { margin-top: 18px; padding: 18px; border-radius: 10px; text-align: center; color: var(--success-text); background: var(--success-bg); }
-    .result strong { display: block; margin-bottom: 5px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; }
-    .result code { color: var(--navy); font-size: 1.5rem; font-weight: 800; }
-    .hidden { display: none !important; }
+    button:hover {
+      background: var(--blue-dark);
+    }
 
-    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
-    .toolbar button { width: auto; }
-    .record, .chat-card { border: 1px solid var(--line); border-radius: 10px; padding: 15px; margin-top: 10px; background: #fff; }
-    .record-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .record-title { color: var(--navy); font-weight: 800; }
-    .record-meta { margin: 8px 0 12px; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
-    .record-controls { display: flex; align-items: center; gap: 10px; }
-    .record-controls select { flex: 1; }
-    .chat-card { cursor: pointer; transition: border-color 0.2s, transform 0.2s; }
-    .chat-card:hover { border-color: var(--blue); transform: translateY(-1px); }
-    .chat-card p { margin: 6px 0 0; color: var(--muted); font-size: 0.9rem; }
-    .chat-message { padding: 9px 0; border-bottom: 1px solid #edf2f7; font-size: 0.92rem; }
-    .chat-message:last-child { border-bottom: 0; }
-    .empty { padding: 18px; color: var(--muted); text-align: center; background: #f8fafc; border-radius: 10px; }
-    .reply-box { margin-top: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: #f8fafc; }
+    button.secondary {
+      width: auto;
+      color: var(--ink);
+      background: #eef2f7;
+    }
+
+    button.warning {
+      background: var(--orange);
+      color: #3d2a05;
+    }
+
+    button.danger {
+      width: auto;
+      padding: 8px 12px;
+      color: var(--danger);
+      background: #fff1f1;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .actions button {
+      flex: 1;
+    }
+
+    .message {
+      min-height: 22px;
+      margin: 12px 0 0;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .error {
+      color: var(--danger);
+    }
+
+    .result {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 10px;
+      color: var(--success-text);
+      background: var(--success-bg);
+      text-align: center;
+    }
+
+    .result strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+    }
+
+    .result code {
+      color: var(--navy);
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .record,
+    .chat-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 10px;
+      background: #fff;
+    }
+
+    .record-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .record-title {
+      color: var(--navy);
+      font-weight: 800;
+    }
+
+    .record-meta {
+      margin: 8px 0 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .record-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .record-controls select {
+      flex: 1;
+    }
+
+    .chat-card {
+      cursor: pointer;
+    }
+
+    .chat-card:hover {
+      border-color: var(--blue);
+    }
+
+    .chat-card p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .chat-message {
+      padding: 9px 0;
+      border-bottom: 1px solid #edf2f7;
+      font-size: 0.92rem;
+    }
+
+    .chat-message:last-child {
+      border-bottom: 0;
+    }
+
+    .empty {
+      padding: 18px;
+      color: var(--muted);
+      text-align: center;
+      background: #f8fafc;
+      border-radius: 10px;
+    }
+
+    .reply-box {
+      margin-top: 18px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafc;
+    }
 
     @media (max-width: 650px) {
-      body { padding: 16px 10px; }
-      .grid { grid-template-columns: 1fr; }
-      .field.full { grid-column: auto; }
-      .toolbar, .section-heading, .record-header { align-items: flex-start; flex-direction: column; }
-      .toolbar button, .record-controls, .record-controls select { width: 100%; }
+      body {
+        padding: 16px 10px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .field.full {
+        grid-column: auto;
+      }
+
+      .toolbar,
+      .section-heading,
+      .record-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .toolbar button,
+      .record-controls,
+      .record-controls select {
+        width: 100%;
+      }
     }
   </style>
 </head>
+
 <body>
   <main class="shell">
+
     <section class="panel login-panel" id="loginBox">
       <header class="brand">
-        <div class="brand-mark" aria-hidden="true">SS</div>
+        <div class="brand-mark">SS</div>
         <h1>SummitShip <span>Freight</span></h1>
         <p class="subtitle">Operations portal</p>
       </header>
@@ -157,12 +382,22 @@
           <label for="user">Username</label>
           <input id="user" autocomplete="username" required>
         </div>
-        <div class="field" style="margin-top: 16px">
+
+        <div class="field" style="margin-top:16px">
           <label for="pass">Password</label>
-          <input id="pass" type="password" autocomplete="current-password" required>
+          <input
+            id="pass"
+            type="password"
+            autocomplete="current-password"
+            required
+          >
         </div>
-        <button type="submit" style="margin-top: 20px">Sign in</button>
-        <p id="loginError" class="message error" role="alert"></p>
+
+        <button type="submit" style="margin-top:20px">
+          Sign in
+        </button>
+
+        <p id="loginError" class="message error"></p>
       </form>
     </section>
 
@@ -170,76 +405,273 @@
       <div class="toolbar">
         <div>
           <h2>Shipment operations</h2>
-          <p class="subtitle">Create, monitor, and update shipment records.</p>
+          <p class="subtitle">
+            Create, monitor, and update shipment records.
+          </p>
         </div>
-        <button class="secondary" id="logoutButton" type="button">Sign out</button>
+
+        <button class="secondary" id="logoutButton" type="button">
+          Sign out
+        </button>
       </div>
 
       <div class="section">
-        <div class="section-heading"><h3>Customer conversations</h3></div>
-        <div id="chatList" class="empty">No conversations yet.</div>
+        <div class="section-heading">
+          <h3>Customer conversations</h3>
+        </div>
+
+        <div id="chatList" class="empty">
+          No conversations yet.
+        </div>
+
         <div id="chatReplyBox" class="reply-box hidden">
-          <h4 id="replyTitle" style="margin: 0 0 12px"></h4>
+          <h4 id="replyTitle"></h4>
           <div id="replyMsgs"></div>
+
           <div class="actions">
-            <input id="replyInput" placeholder="Write a response..." aria-label="Response">
-            <button id="sendReplyButton" type="button">Send</button>
+            <input
+              id="replyInput"
+              placeholder="Write a response..."
+              aria-label="Response"
+            >
+            <button id="sendReplyButton" type="button">
+              Send
+            </button>
           </div>
         </div>
       </div>
 
       <form id="shipmentForm" class="section">
-        <div class="section-heading"><h3>New shipment</h3></div>
+        <div class="section-heading">
+          <h3>New shipment</h3>
+        </div>
 
         <h3>Sender details</h3>
+
         <div class="grid">
-          <div class="field"><label for="sender">Full name</label><input id="sender" required></div>
-          <div class="field"><label for="senderPhone">Phone</label><input id="senderPhone" type="tel"></div>
-          <div class="field"><label for="fromCity">City</label><input id="fromCity" required></div>
-          <div class="field"><label for="fromState">State / region</label><input id="fromState" required></div>
+          <div class="field">
+            <label for="sender">Full name</label>
+            <input id="sender" required>
+          </div>
+
+          <div class="field">
+            <label for="senderPhone">Phone</label>
+            <input id="senderPhone" type="tel">
+          </div>
+
+          <div class="field">
+            <label for="fromCity">City</label>
+            <input id="fromCity" required>
+          </div>
+
+          <div class="field">
+            <label for="fromState">State / region</label>
+            <input id="fromState" required>
+          </div>
         </div>
 
-        <h3 style="margin-top: 26px">Receiver details</h3>
+        <h3 style="margin-top:26px">
+          Receiver details
+        </h3>
+
         <div class="grid">
-          <div class="field"><label for="receiver">Full name</label><input id="receiver" required></div>
-          <div class="field"><label for="receiverPhone">Phone</label><input id="receiverPhone" type="tel"></div>
-          <div class="field full"><label for="receiverAddr">Delivery address</label><textarea id="receiverAddr" required></textarea></div>
-          <div class="field"><label for="toCity">City</label><input id="toCity" required></div>
-          <div class="field"><label for="toState">State / region</label><input id="toState" required></div>
+          <div class="field">
+            <label for="receiver">Full name</label>
+            <input id="receiver" required>
+          </div>
+
+          <div class="field">
+            <label for="receiverPhone">Phone</label>
+            <input id="receiverPhone" type="tel">
+          </div>
+
+          <div class="field full">
+            <label for="receiverAddr">Delivery address</label>
+            <textarea id="receiverAddr" required></textarea>
+          </div>
+
+          <div class="field">
+            <label for="toCity">City</label>
+            <input id="toCity" required>
+          </div>
+
+          <div class="field">
+            <label for="toState">State / region</label>
+            <input id="toState" required>
+          </div>
         </div>
 
-        <h3 style="margin-top: 26px">Package details</h3>
+        <h3 style="margin-top:26px">
+          Package details
+        </h3>
+
         <div class="grid">
-          <div class="field"><label for="freightType">Freight service</label><select id="freightType"><option>Road Freight</option><option>Air Freight</option><option>Sea Freight</option><option>Rail Freight</option><option>Warehousing</option><option>Distribution</option><option>Goods Delivery</option><option>Services Delivery</option><option>Pet Delivery</option></select></div>
-          <div class="field"><label for="type">Shipment category</label><select id="type"><option>Goods</option><option>Services</option><option>Pet Delivery</option></select></div>
-          <div class="field full"><label for="details">Description</label><input id="details" placeholder="Items, quantity, or general description"></div>
-          <div class="field"><label for="petType">Pet type</label><input id="petType" placeholder="If applicable"></div>
-          <div class="field"><label for="breed">Breed</label><input id="breed" placeholder="If applicable"></div>
-          <div class="field"><label for="age">Age</label><input id="age" placeholder="If applicable"></div>
-          <div class="field"><label for="weight">Weight</label><input id="weight" placeholder="e.g. 10 kg"></div>
+          <div class="field">
+            <label for="freightType">Freight service</label>
+            <select id="freightType">
+              <option>Road Freight</option>
+              <option>Air Freight</option>
+              <option>Sea Freight</option>
+              <option>Rail Freight</option>
+              <option>Warehousing</option>
+              <option>Distribution</option>
+              <option>Goods Delivery</option>
+              <option>Services Delivery</option>
+              <option>Pet Delivery</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="type">Shipment category</label>
+            <select id="type">
+              <option>Goods</option>
+              <option>Services</option>
+              <option>Pet Delivery</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="details">Description</label>
+            <input
+              id="details"
+              placeholder="Items, quantity, or general description"
+            >
+          </div>
+
+          <div class="field">
+            <label for="quantity">Quantity</label>
+            <input id="quantity" type="number" min="1" value="1">
+          </div>
+
+          <div class="field">
+            <label for="pieceType">Piece type</label>
+            <input id="pieceType" placeholder="e.g. Box, crate, other">
+          </div>
+
+          <div class="field">
+            <label for="petType">Pet type</label>
+            <input id="petType" placeholder="If applicable">
+          </div>
+
+          <div class="field">
+            <label for="breed">Breed</label>
+            <input id="breed" placeholder="If applicable">
+          </div>
+
+          <div class="field">
+            <label for="age">Age</label>
+            <input id="age" placeholder="If applicable">
+          </div>
+
+          <div class="field">
+            <label for="totalWeight">Total weight (kg)</label>
+            <input
+              id="totalWeight"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="e.g. 5"
+            >
+          </div>
+
+          <div class="field">
+            <label for="length">Length (cm)</label>
+            <input id="length" type="number" min="0" step="0.01">
+          </div>
+
+          <div class="field">
+            <label for="width">Width (cm)</label>
+            <input id="width" type="number" min="0" step="0.01">
+          </div>
+
+          <div class="field">
+            <label for="height">Height (cm)</label>
+            <input id="height" type="number" min="0" step="0.01">
+          </div>
         </div>
 
-        <h3 style="margin-top: 26px">Status and customer update</h3>
+        <h3 style="margin-top:26px">
+          Status and customer update
+        </h3>
+
         <div class="grid">
-          <div class="field"><label for="status">Current status</label><select id="status"><option>Order Received</option><option>Picked Up</option><option>In Transit</option><option>Arrived at Facility</option><option>Out for Delivery</option><option>Delivered</option></select></div>
-          <div class="field full"><label for="note">Status note</label><textarea id="note" placeholder="Add a concise update for the customer"></textarea></div>
+          <div class="field">
+            <label for="status">Current status</label>
+            <select id="status">
+              <option>Order Received</option>
+              <option>Picked Up</option>
+              <option>In Transit</option>
+              <option>Arrived at Facility</option>
+              <option>Out for Delivery</option>
+              <option>Delivered</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="expectedDelivery">
+              Expected delivery date
+            </label>
+            <input id="expectedDelivery" type="date">
+          </div>
+
+          <div class="field">
+            <label for="departureTime">Departure time</label>
+            <input id="departureTime" type="time">
+          </div>
+
+          <div class="field">
+            <label for="pickupDate">Pick-up date</label>
+            <input id="pickupDate" type="date">
+          </div>
+
+          <div class="field">
+            <label for="pickupTime">Pick-up time</label>
+            <input id="pickupTime" type="time">
+          </div>
+
+          <div class="field full">
+            <label for="note">Status note</label>
+            <textarea
+              id="note"
+              placeholder="Add a concise update for the customer"
+            ></textarea>
+          </div>
         </div>
-        <button class="warning" type="submit" style="margin-top: 20px">Create shipment record</button>
+
+        <button class="warning" type="submit" style="margin-top:20px">
+          Create shipment record
+        </button>
+
         <div id="out" aria-live="polite"></div>
       </form>
 
       <div class="section">
-        <div class="section-heading"><h3>Shipment records</h3></div>
-        <div id="list" class="empty">No shipments yet.</div>
+        <div class="section-heading">
+          <h3>Shipment records</h3>
+        </div>
+
+        <div id="list" class="empty">
+          No shipments yet.
+        </div>
       </div>
     </section>
   </main>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, get, remove, update, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-    // Replace these values with the Firebase configuration for your own project.
+    import {
+      getDatabase,
+      ref,
+      set,
+      get,
+      remove,
+      update,
+      push
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
     const firebaseConfig = {
       apiKey: "AIzaSyBnuDvTHW8CAOLfBTwKgVyauRVNcoSoJDo",
       authDomain: "summitship-freight.firebaseapp.com",
@@ -253,53 +685,128 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    // Use a proper authentication provider before deploying this interface.
-    const USER = "trannsac008";
+    const USER = "transac008";
     const PASS = "CALleaf677";
+
     let currentChat = null;
 
     const $ = (id) => document.getElementById(id);
-    const value = (id) => $(id).value.trim();
-    const escapeHtml = (text = "") => String(text).replace(/[&<>'"]/g, (char) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
-    }[char]));
-    const statuses = ["Order Received", "Picked Up", "In Transit", "Arrived at Facility", "Out for Delivery", "Delivered"];
+
+    const value = (id) => {
+      return $(id).value.trim();
+    };
+
+    const escapeHtml = (text = "") => {
+      return String(text).replace(/[&<>'"]/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "'": "&#39;",
+        '"': "&quot;"
+      }[character]));
+    };
+
+    const statuses = [
+      "Order Received",
+      "Picked Up",
+      "In Transit",
+      "Arrived at Facility",
+      "Out for Delivery",
+      "Delivered"
+    ];
 
     $("loginForm").addEventListener("submit", (event) => {
       event.preventDefault();
-      if (value("user") === USER && $("pass").value === PASS) {
+
+      if (
+        value("user") === USER &&
+        $("pass").value === PASS
+      ) {
         $("loginBox").classList.add("hidden");
         $("formBox").classList.remove("hidden");
+
         showList();
         showChats();
       } else {
-        $("loginError").textContent = "The username or password is incorrect.";
+        $("loginError").textContent =
+          "The username or password is incorrect.";
       }
     });
 
-    $("logoutButton").addEventListener("click", () => window.location.reload());
+    $("logoutButton").addEventListener("click", () => {
+      window.location.reload();
+    });
 
     $("shipmentForm").addEventListener("submit", async (event) => {
       event.preventDefault();
-      const tracking = `SS-${Date.now().toString().slice(-8)}`;
+
+      const tracking =
+        `SS-${Date.now().toString().slice(-8)}`;
+
       const shipment = {
-        tracking,
-        sender: value("sender"), senderPhone: value("senderPhone"),
-        fromCity: value("fromCity"), fromState: value("fromState"),
-        receiver: value("receiver"), receiverPhone: value("receiverPhone"),
-        receiverAddr: value("receiverAddr"), toCity: value("toCity"), toState: value("toState"),
-        freightType: value("freightType"), type: value("type"), details: value("details"),
-        petType: value("petType"), breed: value("breed"), age: value("age"), weight: value("weight"),
-        status: value("status"), note: value("note"), updated: new Date().toLocaleString()
+        tracking: tracking,
+
+        sender: value("sender"),
+        senderPhone: value("senderPhone"),
+        fromCity: value("fromCity"),
+        fromState: value("fromState"),
+
+        receiver: value("receiver"),
+        receiverPhone: value("receiverPhone"),
+        receiverAddr: value("receiverAddr"),
+        toCity: value("toCity"),
+        toState: value("toState"),
+
+        freightType: value("freightType"),
+        type: value("type"),
+        details: value("details"),
+
+        quantity: value("quantity"),
+        pieceType: value("pieceType"),
+        petType: value("petType"),
+        breed: value("breed"),
+        age: value("age"),
+
+        weight: value("totalWeight"),
+        totalWeight: value("totalWeight"),
+
+        length: value("length"),
+        width: value("width"),
+        height: value("height"),
+
+        status: value("status"),
+        expectedDelivery: value("expectedDelivery"),
+        departureTime: value("departureTime"),
+        pickupDate: value("pickupDate"),
+        pickupTime: value("pickupTime"),
+        note: value("note"),
+        updated: new Date().toLocaleString()
       };
 
       try {
-        await set(ref(db, `shipments/${tracking}`), shipment);
-        $("out").innerHTML = `<div class="result"><strong>Shipment record created</strong><code>${escapeHtml(tracking)}</code></div>`;
+        await set(
+          ref(db, `shipments/${tracking}`),
+          shipment
+        );
+
+        $("out").innerHTML = `
+          <div class="result">
+            <strong>Shipment record created</strong>
+            <code>${escapeHtml(tracking)}</code>
+          </div>
+        `;
+
         event.target.reset();
+
         await showList();
       } catch (error) {
-        $("out").innerHTML = `<p class="message error">Unable to save the shipment record. Check the database configuration.</p>`;
+        $("out").innerHTML = `
+          <p class="message error">
+            Unable to save the shipment record.
+            Check the Firebase configuration.
+          </p>
+        `;
+
         console.error(error);
       }
     });
@@ -308,20 +815,99 @@
       const snapshot = await get(ref(db, "shipments"));
       const shipments = snapshot.val() || {};
       const keys = Object.keys(shipments).reverse();
+
       $("list").className = keys.length ? "" : "empty";
-      $("list").innerHTML = keys.length ? keys.map((key) => {
-        const shipment = shipments[key];
-        const options = statuses.map((status) => `<option ${status === shipment.status ? "selected" : ""}>${escapeHtml(status)}</option>`).join("");
-        return `<article class="record">
-          <div class="record-header"><span class="record-title">${escapeHtml(shipment.tracking)}</span><span>${escapeHtml(shipment.freightType || "")}</span></div>
-          <div class="record-meta">${escapeHtml(shipment.sender)} → ${escapeHtml(shipment.receiver)}<br>${escapeHtml(shipment.fromCity)}, ${escapeHtml(shipment.fromState)} → ${escapeHtml(shipment.toCity)}, ${escapeHtml(shipment.toState)}<br>Last updated: ${escapeHtml(shipment.updated || "—")}</div>
-          <div class="record-controls"><select aria-label="Update shipment status" onchange="updateStatus('${escapeHtml(key)}', this.value)">${options}</select><button class="danger" type="button" onclick="deleteShipment('${escapeHtml(key)}')">Delete</button></div>
-        </article>`;
-      }).join("") : "No shipments yet.";
+
+      $("list").innerHTML = keys.length
+        ? keys.map((key) => {
+            const shipment = shipments[key];
+
+            const options = statuses
+              .map((status) => {
+                return `
+                  <option
+                    ${status === shipment.status ? "selected" : ""}
+                  >
+                    ${escapeHtml(status)}
+                  </option>
+                `;
+              })
+              .join("");
+
+            return `
+              <article class="record">
+                <div class="record-header">
+                  <span class="record-title">
+                    ${escapeHtml(shipment.tracking || "")}
+                  </span>
+
+                  <span>
+                    ${escapeHtml(shipment.freightType || "")}
+                  </span>
+                </div>
+
+                <div class="record-meta">
+                  ${escapeHtml(shipment.sender || "")}
+                  →
+                  ${escapeHtml(shipment.receiver || "")}
+                  <br>
+
+                  ${escapeHtml(shipment.fromCity || "")},
+                  ${escapeHtml(shipment.fromState || "")}
+                  →
+                  ${escapeHtml(shipment.toCity || "")},
+                  ${escapeHtml(shipment.toState || "")}
+                  <br>
+
+                  Total weight:
+                  ${escapeHtml(
+                    shipment.totalWeight ||
+                    shipment.weight ||
+                    "Not provided"
+                  )}
+                  kg
+                  <br>
+
+                  Last updated:
+                  ${escapeHtml(shipment.updated || "—")}
+                </div>
+
+                <div class="record-controls">
+                  <select
+                    aria-label="Update shipment status"
+                    onchange="updateStatus(
+                      '${escapeHtml(key)}',
+                      this.value
+                    )"
+                  >
+                    ${options}
+                  </select>
+
+                  <button
+                    class="danger"
+                    type="button"
+                    onclick="deleteShipment(
+                      '${escapeHtml(key)}'
+                    )"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </article>
+            `;
+          }).join("")
+        : "No shipments yet.";
     }
 
     window.updateStatus = async (key, status) => {
-      await update(ref(db, `shipments/${key}`), { status, updated: new Date().toLocaleString() });
+      await update(
+        ref(db, `shipments/${key}`),
+        {
+          status: status,
+          updated: new Date().toLocaleString()
+        }
+      );
+
       showList();
     };
 
@@ -336,34 +922,91 @@
       const snapshot = await get(ref(db, "chats"));
       const chats = snapshot.val() || {};
       const ids = Object.keys(chats);
+
       $("chatList").className = ids.length ? "" : "empty";
-      $("chatList").innerHTML = ids.length ? ids.map((id) => {
-        const messages = Object.values(chats[id]);
-        const last = messages[messages.length - 1] || {};
-        return `<article class="chat-card" onclick="openChat('${escapeHtml(id)}')"><strong>${escapeHtml(id)}${messages[0]?.name ? ` · ${escapeHtml(messages[0].name)}` : ""}</strong><p>${escapeHtml(last.from || "")}: ${escapeHtml(last.text || "")}<br><small>Open conversation</small></p></article>`;
-      }).join("") : "No conversations yet.";
+
+      $("chatList").innerHTML = ids.length
+        ? ids.map((id) => {
+            const messages = Object.values(chats[id]);
+            const last = messages[messages.length - 1] || {};
+
+            return `
+              <article
+                class="chat-card"
+                onclick="openChat('${escapeHtml(id)}')"
+              >
+                <strong>
+                  ${escapeHtml(id)}
+                  ${
+                    messages[0]?.name
+                      ? ` · ${escapeHtml(messages[0].name)}`
+                      : ""
+                  }
+                </strong>
+
+                <p>
+                  ${escapeHtml(last.from || "")}:
+                  ${escapeHtml(last.text || "")}
+                  <br>
+                  <small>Open conversation</small>
+                </p>
+              </article>
+            `;
+          }).join("")
+        : "No conversations yet.";
     }
 
     window.openChat = async (id) => {
       currentChat = id;
+
       $("chatReplyBox").classList.remove("hidden");
       $("replyTitle").textContent = `Conversation ${id}`;
+
       const snapshot = await get(ref(db, `chats/${id}`));
       const messages = Object.values(snapshot.val() || {});
-      $("replyMsgs").innerHTML = messages.map((message) => `<div class="chat-message"><strong>${escapeHtml(message.from)}:</strong> ${escapeHtml(message.text)}</div>`).join("");
+
+      $("replyMsgs").innerHTML = messages
+        .map((message) => {
+          return `
+            <div class="chat-message">
+              <strong>
+                ${escapeHtml(message.from || "")}:
+              </strong>
+              ${escapeHtml(message.text || "")}
+            </div>
+          `;
+        })
+        .join("");
     };
 
     $("sendReplyButton").addEventListener("click", async () => {
       const text = value("replyInput");
-      if (!text || !currentChat) return;
-      await push(ref(db, `chats/${currentChat}`), { chatId: currentChat, name: "SummitShip Freight", from: "Operations", text, time: new Date().toLocaleString() });
+
+      if (!text || !currentChat) {
+        return;
+      }
+
+      await push(
+        ref(db, `chats/${currentChat}`),
+        {
+          chatId: currentChat,
+          name: "SummitShip Freight",
+          from: "Operations",
+          text: text,
+          time: new Date().toLocaleString()
+        }
+      );
+
       $("replyInput").value = "";
+
       await openChat(currentChat);
       showChats();
     });
 
     setInterval(() => {
-      if (!$("formBox").classList.contains("hidden")) showChats();
+      if (!$("formBox").classList.contains("hidden")) {
+        showChats();
+      }
     }, 5000);
   </script>
 </body>
